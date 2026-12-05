@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { mediaUrl } from '@/lib/config';
-import type { MediaRef } from '@/lib/types';
+import { API_URL, mediaUrl } from '@/lib/config';
+import type { MediaLink, MediaRef } from '@/lib/types';
 import { PlayIcon } from './icons';
 
 /**
@@ -14,7 +14,7 @@ export function CoverMedia({
   emoji,
   dim,
 }: {
-  media: MediaRef | null;
+  media: MediaRef | MediaLink | null;
   alt: string;
   emoji: string;
   dim?: boolean;
@@ -43,12 +43,13 @@ export function CoverMedia({
       </div>
     );
   }
+  const src = 'url' in media ? `${API_URL}${media.url}` : mediaUrl(media.id);
   if (media.type === 'photo') {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         ref={img}
-        src={mediaUrl(media.id)}
+        src={src}
         alt={alt}
         loading="lazy"
         decoding="async"
@@ -60,7 +61,7 @@ export function CoverMedia({
   return (
     <video
       ref={video}
-      src={`${mediaUrl(media.id)}#t=0.1`}
+      src={`${src}#t=0.1`}
       preload="metadata"
       muted
       playsInline

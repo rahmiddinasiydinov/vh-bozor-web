@@ -3,11 +3,12 @@ import { Avatar } from '@/components/Avatar';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { PlusIcon, TelegramIcon } from '@/components/icons';
+import { CoverMedia } from '@/components/CoverMedia';
+import { PinIcon, PlusIcon, TelegramIcon } from '@/components/icons';
 import { apiFetch, RequestError, useAuth } from '@/lib/auth';
 import { BOT_URL } from '@/lib/config';
 import { formatDate, shortPrice } from '@/lib/format';
-import type { Me, OwnStatus } from '@/lib/types';
+import type { Category, Me, OwnStatus } from '@/lib/types';
 
 const STATUS: Record<OwnStatus, { label: string; tone: string }> = {
   pending: { label: '⏳ Tekshirilmoqda', tone: 'bg-sun-200 text-wood-800' },
@@ -17,7 +18,7 @@ const STATUS: Record<OwnStatus, { label: string; tone: string }> = {
   withdrawn: { label: '↩️ Qaytarib olingan', tone: 'bg-wood-50 text-wood-500' },
 };
 
-export function Cabinet() {
+export function Cabinet({ categories }: { categories: Category[] }) {
   const router = useRouter();
   const { me, logout, refresh } = useAuth();
 
@@ -76,9 +77,9 @@ export function Cabinet() {
           Hali e&apos;lon bermagansiz.
         </p>
       ) : (
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {listings.map((l) => (
-            <OwnListing key={l.id} listing={l} onChange={refresh} />
+            <OwnListing key={l.id} listing={l} category={categories.find((c) => c.slug === l.category)} onChange={refresh} />
           ))}
         </ul>
       )}
@@ -86,14 +87,28 @@ export function Cabinet() {
   );
 }
 
-function OwnListing({ listing: l, onChange }: { listing: Me['listings'][number]; onChange: () => Promise<void> }) {
+type Action = 'sold' | 'withdraw' | 'hide' | 'show';
+
+const btn = 'rounded-lg px-3 py-2 text-sm font-bold';
+
+function OwnListing({
+  listing: l,
+  category,
+  onChange,
+}: {
+  listing: Me['listings'][number];
+  category?: Category;
+  onChange: () => Promise<void>;
+}) {
   const [confirm, setConfirm] = useState<'sold' | 'withdraw' | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<Action | null>(null);
   const [error, setError] = useState<string | null>(null);
   const status = STATUS[l.status];
+  const onSite = l.status === 'approved' || l.status === 'sold';
+  const facts = [l.breed, l.quantity && l.quantity > 1 ? `${l.quantity} ta` : null].filter(Boolean);
 
-  const act = async (action: 'sold' | 'withdraw') => {
-    setBusy(true);
+  const act = async (action: Action) => {
+    setBusy(action);
     setError(null);
     try {
       await apiFetch(`/api/my/listings/${l.id}/${action}`, { method: 'POST' });
@@ -101,63 +116,117 @@ function OwnListing({ listing: l, onChange }: { listing: Me['listings'][number];
     } catch (err) {
       setError(err instanceof RequestError ? err.message : 'Xatolik yuz berdi.');
     } finally {
-      setBusy(false);
+      setBusy(null);
       setConfirm(null);
     }
   };
 
   return (
-    <li className="rounded-2xl border border-wood-100 bg-white p-4 shadow-card">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="font-display text-lg font-semibold text-wood-800">#{l.id}</span>
-        <span className={`rounded-lg px-2 py-0.5 text-sm font-bold ${status.tone}`}>{status.label}</span>
-        {l.editWaiting && <span className="text-sm font-semibold text-wood-500">· tahrir tekshirilmoqda</span>}
-        <span className="ml-auto text-sm text-wood-500">{formatDate(l.createdAt)}</span>
-      </div>
-      <p className="mt-2 text-wood-700">
-        <b className="text-grass-700">{shortPrice(l.price, l.currency)}</b> · {l.district}
-      </p>
-      {l.rejectReason && <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">Sabab: {l.rejectReason}</p>}
-
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        {(l.status === 'approved' || l.status === 'sold') && (
-          <Link href={`/elon/${l.id}`} className="rounded-lg bg-wood-50 px-3 py-2 text-sm font-bold text-wood-700 hover:bg-wood-100">
-            Saytda ko&apos;rish
-          </Link>
-        )}
-        {l.postUrl && (
-          <a href={l.postUrl} target="_blank" rel="noreferrer" className="rounded-lg bg-wood-50 px-3 py-2 text-sm font-bold text-wood-700 hover:bg-wood-100">
-            Kanalda
-          </a>
-        )}
-        {l.status === 'approved' && confirm !== 'sold' && (
-          <button onClick={() => setConfirm('sold')} className="rounded-lg bg-grass-50 px-3 py-2 text-sm font-bold text-grass-800 hover:bg-grass-100">
-            Sotildi deb belgilash
-          </button>
-        )}
-        {l.status === 'pending' && confirm !== 'withdraw' && (
-          <button onClick={() => setConfirm('withdraw')} className="rounded-lg bg-wood-50 px-3 py-2 text-sm font-bold text-wood-700 hover:bg-wood-100">
-            Qaytarib olish
-          </button>
-        )}
-        {l.status === 'rejected' && (
-          <a href={BOT_URL} target="_blank" rel="noreferrer" className="rounded-lg bg-wood-50 px-3 py-2 text-sm font-bold text-wood-700 hover:bg-wood-100">
-            Botda tuzatish
-          </a>
-        )}
-        {confirm && (
-          <span className="flex flex-wrap items-center gap-2 rounded-lg bg-sun-200/70 px-3 py-1.5 text-sm font-semibold text-wood-800">
-            {confirm === 'sold' ? "Sotildi deb belgilansinmi? Kanaldagi post ham o'zgaradi." : 'E\'lon qaytarib olinsinmi?'}
-            <button disabled={busy} onClick={() => act(confirm)} className="rounded-md bg-wood-800 px-2.5 py-1 font-bold text-white disabled:opacity-50">
-              {busy ? '…' : 'Ha'}
-            </button>
-            <button disabled={busy} onClick={() => setConfirm(null)} className="rounded-md px-2 py-1 font-bold text-wood-600">
-              Yo&apos;q
-            </button>
+    <li className="flex flex-col overflow-hidden rounded-2xl border border-wood-100 bg-white shadow-card">
+      {/* Same look as the catalog cards: photo with a dark fade and the price on it. */}
+      <div className="relative isolate aspect-[4/3] overflow-hidden bg-wood-200">
+        <div className={`absolute inset-0 -z-10 ${l.hidden ? 'opacity-50' : ''}`}>
+          <CoverMedia
+            media={l.cover}
+            alt={`${category?.name ?? l.category}, ${l.district}`}
+            emoji={category?.emoji ?? '🐾'}
+            dim={l.status === 'sold'}
+          />
+        </div>
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-black/85 via-black/45 to-transparent" aria-hidden />
+        <div className="absolute inset-x-2.5 top-2.5 flex items-start gap-1.5">
+          <span
+            className="grid size-8 place-items-center rounded-lg bg-white/95 text-lg shadow-sm"
+            role="img"
+            aria-label={category?.name ?? l.category}
+            title={category?.name ?? l.category}
+          >
+            {category?.emoji ?? '🐾'}
           </span>
-        )}
+          <span className={`rounded-lg px-2 py-1 text-[13px] font-bold shadow-sm ${status.tone}`}>{status.label}</span>
+          {l.hidden && (
+            <span className="ml-auto rounded-lg bg-black/65 px-2 py-1 text-[13px] font-bold text-white shadow-sm backdrop-blur-sm">
+              🙈 Yashirin
+            </span>
+          )}
+        </div>
+        <div className="absolute inset-x-0 bottom-0 p-3.5 text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.35)]">
+          <p className="font-display text-xl leading-tight font-semibold">
+            <span className={l.status === 'sold' ? 'text-white/60 line-through' : 'text-sun-300'}>
+              {shortPrice(l.price, l.currency)}
+            </span>
+          </p>
+          {facts.length > 0 && <p className="line-clamp-1 text-sm font-semibold">{facts.join(' · ')}</p>}
+          <div className="mt-1 flex items-center justify-between gap-2 text-[13px] text-white/80">
+            <span className="flex min-w-0 items-center gap-1">
+              <PinIcon width={14} height={14} className="shrink-0" />
+              <span className="truncate">{l.district}</span>
+            </span>
+            <span className="shrink-0">
+              #{l.id} · {formatDate(l.createdAt)}
+            </span>
+          </div>
+        </div>
       </div>
-      {error && <p className="mt-2 text-sm font-semibold text-red-700">{error}</p>}
+
+      <div className="flex flex-1 flex-col gap-2 p-3">
+        {l.editWaiting && <p className="text-sm font-semibold text-wood-500">✏️ Tahrir tekshirilmoqda</p>}
+        {l.hidden && <p className="text-sm text-wood-500">Saytda ko&apos;rinmaydi. Kanaldagi post o&apos;zgarmagan.</p>}
+        {l.rejectReason && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">Sabab: {l.rejectReason}</p>}
+
+        {confirm ? (
+          <div className="mt-auto rounded-lg bg-sun-200/70 p-2.5 text-sm font-semibold text-wood-800">
+            {confirm === 'sold' ? "Sotildi deb belgilansinmi? Kanaldagi post ham o'zgaradi." : "E'lon qaytarib olinsinmi?"}
+            <div className="mt-2 flex gap-2">
+              <button disabled={!!busy} onClick={() => act(confirm)} className="rounded-md bg-wood-800 px-3 py-1.5 font-bold text-white disabled:opacity-50">
+                {busy ? '…' : 'Ha'}
+              </button>
+              <button disabled={!!busy} onClick={() => setConfirm(null)} className="rounded-md px-2 py-1.5 font-bold text-wood-600">
+                Yo&apos;q
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-auto flex flex-wrap gap-2">
+            {onSite && !l.hidden && (
+              <Link href={`/elon/${l.id}`} className={`${btn} bg-wood-50 text-wood-700 hover:bg-wood-100`}>
+                Saytda
+              </Link>
+            )}
+            {l.postUrl && (
+              <a href={l.postUrl} target="_blank" rel="noreferrer" className={`${btn} bg-wood-50 text-wood-700 hover:bg-wood-100`}>
+                Kanalda
+              </a>
+            )}
+            {onSite && (
+              // Undone with one tap, so no "are you sure".
+              <button
+                disabled={!!busy}
+                onClick={() => act(l.hidden ? 'show' : 'hide')}
+                className={`${btn} bg-wood-50 text-wood-700 hover:bg-wood-100 disabled:opacity-50`}
+              >
+                {busy === 'hide' || busy === 'show' ? '…' : l.hidden ? "👁 Ko'rsatish" : '🙈 Yashirish'}
+              </button>
+            )}
+            {l.status === 'approved' && (
+              <button onClick={() => setConfirm('sold')} className={`${btn} bg-grass-50 text-grass-800 hover:bg-grass-100`}>
+                Sotildi
+              </button>
+            )}
+            {l.status === 'pending' && (
+              <button onClick={() => setConfirm('withdraw')} className={`${btn} bg-wood-50 text-wood-700 hover:bg-wood-100`}>
+                Qaytarib olish
+              </button>
+            )}
+            {l.status === 'rejected' && (
+              <a href={BOT_URL} target="_blank" rel="noreferrer" className={`${btn} bg-wood-50 text-wood-700 hover:bg-wood-100`}>
+                Botda tuzatish
+              </a>
+            )}
+          </div>
+        )}
+        {error && <p className="text-sm font-semibold text-red-700">{error}</p>}
+      </div>
     </li>
   );
 }

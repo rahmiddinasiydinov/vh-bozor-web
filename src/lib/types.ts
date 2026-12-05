@@ -8,6 +8,8 @@ export type Region = { slug: string; name: string; districts: string[] };
 export type Meta = { categories: Category[]; regions: Region[] };
 
 export type MediaRef = { id: number; type: 'photo' | 'video' };
+/** A file with its own (signed) API path, e.g. the owner's covers in /api/me. */
+export type MediaLink = { url: string; type: 'photo' | 'video' };
 
 export type Listing = {
   id: number;
@@ -67,9 +69,15 @@ export type Me = {
     status: OwnStatus;
     rejectReason: string | null;
     editWaiting: boolean;
+    /** Hidden from the website by the owner (approved or sold only); the channel post stays. */
+    hidden: boolean;
     createdAt: string;
     publishedAt: string | null;
     postUrl: string | null;
+    breed: string | null;
+    quantity: number | null;
+    description: string;
+    cover: MediaLink | null;
   }[];
 };
 
