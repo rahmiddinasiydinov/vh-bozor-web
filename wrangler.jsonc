@@ -4,7 +4,9 @@
   "name": "vh-bozor-front",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-01",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // no_handle_cross_request_promise_resolution: OpenNext shares cache promises between requests,
+  // which the newer default (from compatibility dates in late 2026) drops, hanging pages with 500s.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "no_handle_cross_request_promise_resolution"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [
     // Self-reference, required by OpenNext; must match "name".
