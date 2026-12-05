@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+/* Colours taken from the VHB logo: meadow green, wooden sign, sunny yellow, the lamb's cream. */
+@theme {
+  --color-grass-50: #f0f8ea;
+  --color-grass-100: #dcf0cf;
+  --color-grass-200: #b8e19f;
+  --color-grass-500: #3fa53a;
+  --color-grass-600: #2f8c2d;
+  --color-grass-700: #236f25;
+  --color-grass-800: #1b5420;
+  --color-grass-900: #133b17;
+
+  --color-wood-50: #faf3ea;
+  --color-wood-100: #f2e3cf;
+  --color-wood-200: #e3c7a2;
+  --color-wood-300: #cfa678;
+  --color-wood-400: #b07a46;
+  --color-wood-500: #9c6634;
+  --color-wood-600: #8a5428;
+  --color-wood-700: #6b3e1e;
+  --color-wood-800: #4f2d15;
+  --color-wood-900: #34200f;
+
+  --color-sun-200: #fff0b8;
+  --color-sun-300: #ffe07a;
+  --color-sun-400: #ffcb21;
+  --color-sun-500: #f2b705;
+
+  --color-cream: #fffaf1;
+  --color-bow: #f3a3bd;
+  --color-ink: #2a1b0f;
+
+  --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+  --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+
+  --shadow-sign: 0 2px 0 0 var(--color-wood-800), 0 10px 24px -10px rgb(52 32 15 / 0.45);
+  --shadow-card: 0 1px 2px rgb(52 32 15 / 0.06), 0 8px 24px -12px rgb(52 32 15 / 0.22);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Wood grain for sign-like surfaces: soft stripes, no image. */
+.wood {
+  background-color: var(--color-wood-700);
+  background-image:
+    repeating-linear-gradient(172deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 14px),
+    linear-gradient(180deg, var(--color-wood-600), var(--color-wood-700));
+}
+
+/* Meadow: the logo's green with a light patch behind the content. */
+.meadow {
+  background:
+    radial-gradient(60% 70% at 72% 38%, rgb(255 255 255 / 0.18), transparent 70%),
+    linear-gradient(160deg, var(--color-grass-500), var(--color-grass-700));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lift {
+    transition:
+      transform 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .lift:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.press {
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .press {
+    transition: none;
+  }
+  .lift:hover,
+  .press:active {
+    transform: none;
+  }
+}

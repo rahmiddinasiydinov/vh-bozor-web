@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The website. The API is the separate vh-bozor-bot Worker (../vh-bozor-back).
+  "name": "vh-bozor-front",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [
+    // Self-reference, required by OpenNext; must match "name".
+    { "binding": "WORKER_SELF_REFERENCE", "service": "vh-bozor-front" }
+  ],
+  // vhb.uz is a zone in this Cloudflare account; deploy creates the DNS records and certificates.
+  "routes": [
+    { "pattern": "vhb.uz", "custom_domain": true },
+    { "pattern": "www.vhb.uz", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+}
