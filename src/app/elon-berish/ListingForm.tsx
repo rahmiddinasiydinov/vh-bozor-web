@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { CheckIcon, CloseIcon, ImageIcon, PlayIcon, TelegramIcon } from '@/components/icons';
+import { SubscribeGate } from '@/components/SubscribeGate';
 import { TelegramLogin } from '@/components/TelegramLogin';
 import { apiFetch, RequestError, useAuth } from '@/lib/auth';
 import { API_URL, BOT_URL, CHANNEL_URL } from '@/lib/config';
@@ -59,9 +60,6 @@ export function ListingForm({ meta }: { meta: Meta }) {
     return (
       <div className="mt-8 rounded-3xl border border-wood-100 bg-white p-8 text-center shadow-card">
         <p className="font-display text-2xl font-semibold text-wood-800">Avval kiring</p>
-        <p className="mx-auto mt-2 max-w-md text-wood-600">
-          E&apos;lon Telegram hisobingizga bog&apos;lanadi: moderator javobi va xaridorlar xabari botga keladi.
-        </p>
         <div className="mt-6">
           <TelegramLogin />
         </div>
@@ -80,16 +78,6 @@ function NeedBot() {
   return (
     <div className="mt-8 rounded-3xl border border-sun-400 bg-sun-200/50 p-8">
       <p className="font-display text-2xl font-semibold text-wood-800">Bir marta ro&apos;yxatdan o&apos;ting</p>
-      <ol className="mt-3 list-decimal space-y-1 pl-5 text-wood-700">
-        <li>Botni oching va /start bosing.</li>
-        <li>«Telefon raqamni yuborish» tugmasini bosing.</li>
-        <li>
-          <a href={CHANNEL_URL} target="_blank" rel="noreferrer" className="font-bold text-grass-700 underline">
-            Kanalga
-          </a>{' '}
-          obuna bo&apos;ling.
-        </li>
-      </ol>
       <div className="mt-5 flex flex-wrap gap-2">
         <a
           href={BOT_URL}
@@ -99,8 +87,16 @@ function NeedBot() {
         >
           <TelegramIcon width={18} height={18} /> Botni ochish
         </a>
-        <button onClick={() => void refresh()} className="press rounded-xl border border-wood-300 bg-white px-4 py-2.5 font-bold text-wood-700">
-          Tayyor, tekshirish
+        <a
+          href={CHANNEL_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="press inline-flex items-center gap-2 rounded-xl border border-wood-300 bg-white px-4 py-2.5 font-bold text-wood-700"
+        >
+          <TelegramIcon width={18} height={18} className="text-[#229ED9]" /> Kanalga obuna
+        </a>
+        <button onClick={() => void refresh()} className="press rounded-xl bg-grass-600 px-4 py-2.5 font-bold text-white">
+          ↻ Tekshirish
         </button>
       </div>
     </div>
@@ -141,6 +137,8 @@ export function Form({ meta, userPhone, editing }: { meta: Meta; userPhone: stri
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState<number | null>(null);
+  /** Not subscribed: a new listing waits as a draft (its id); an edit just waits to be sent again. */
+  const [gate, setGate] = useState<{ draftId?: number } | null>(null);
 
   const cat = meta.categories.find((c) => c.slug === category);
   const reg = meta.regions.find((r) => r.slug === region);
@@ -223,7 +221,21 @@ export function Form({ meta, userPhone, editing }: { meta: Meta; userPhone: stri
     if (uploading) return setSubmitError('Fayllar yuklanib bo\'lishini kuting.');
     setSubmitting(true);
     try {
-      const res = await apiFetch<{ id: number }>(editing ? `/api/my/listings/${editing.id}/edit` : '/api/listings', {
+      await post();
+    } catch (err) {
+      if (err instanceof RequestError && err.code === 'not_subscribed') return setGate({});
+      if (err instanceof RequestError && err.code.startsWith('invalid_')) {
+        setErrors({ [err.code.slice('invalid_'.length)]: err.message });
+      }
+      setSubmitError(err instanceof RequestError ? err.message : 'Xatolik yuz berdi.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  /** Posts the form; a "draft" answer means it was kept until the user subscribes. */
+  const post = async () => {
+    const res = await apiFetch<{ id: number; status?: string }>(editing ? `/api/my/listings/${editing.id}/edit` : '/api/listings', {
         method: 'POST',
         body: JSON.stringify({
           category,
@@ -240,19 +252,23 @@ export function Form({ meta, userPhone, editing }: { meta: Meta; userPhone: stri
           media: live ? undefined : uploads.filter(ready).map((u) => u.existingId ?? u.token),
         }),
       });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (res.status === 'draft') return setGate({ draftId: res.id });
+    setGate(null);
+    setDone(res.id);
+  };
+
+  /** "Tekshirish": a draft is sent as is; an edit is posted again from the still filled-in form. */
+  const recheck = async () => {
+    if (gate?.draftId) {
+      const res = await apiFetch<{ id: number }>(`/api/my/listings/${gate.draftId}/submit`, { method: 'POST' });
+      setGate(null);
       setDone(res.id);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (err) {
-      if (err instanceof RequestError && err.code.startsWith('invalid_')) {
-        setErrors({ [err.code.slice('invalid_'.length)]: err.message });
-      }
-      setSubmitError(err instanceof RequestError ? err.message : 'Xatolik yuz berdi.');
-    } finally {
-      setSubmitting(false);
-    }
+    } else await post();
   };
 
   if (done) return editing ? <EditDone id={done} live={live} /> : <Done id={done} />;
+  if (gate) return <SubscribeGate onCheck={recheck} />;
 
   return (
     <form onSubmit={submit} noValidate className="mt-8 space-y-6">
@@ -318,7 +334,7 @@ export function Form({ meta, userPhone, editing }: { meta: Meta; userPhone: stri
       </Section>
 
       {live ? (
-        <Section n={3} title="Rasm va video" hint="Rasmlar kanaldagi postning bir qismi, ularni o'zgartirib bo'lmaydi.">
+        <Section n={3} title="Rasm va video" locked>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
             {uploads.map((u, i) => (
               <div key={u.key} className="relative aspect-square overflow-hidden rounded-2xl bg-wood-100">
@@ -339,7 +355,6 @@ export function Form({ meta, userPhone, editing }: { meta: Meta; userPhone: stri
       <Section
         n={3}
         title="Rasm va video"
-        hint={`1–${MAX_MEDIA} ta. Hayvon to'liq ko'rinsin: yon tomondan, yorug' joyda.`}
         error={errors.media}
         field="media"
       >
@@ -447,7 +462,7 @@ export function Form({ meta, userPhone, editing }: { meta: Meta; userPhone: stri
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-sm font-bold text-wood-600">Soni (ixtiyoriy)</span>
+            <span className="mb-1 block text-sm font-bold text-wood-600">Soni</span>
             <input
               inputMode="numeric"
               value={quantity}
@@ -481,7 +496,7 @@ export function Form({ meta, userPhone, editing }: { meta: Meta; userPhone: stri
       </Section>
 
       {cat && (
-        <Section n={5} title="Ma'lumotlar" hint="Ixtiyoriy, lekin xaridorlar shularni so'raydi.">
+        <Section n={5} title="Ma'lumotlar">
           <div className="grid gap-3 sm:grid-cols-2">
             {cat.details.map((d) => (
               <label key={d} className="block" data-field={d}>
@@ -500,7 +515,7 @@ export function Form({ meta, userPhone, editing }: { meta: Meta; userPhone: stri
         </Section>
       )}
 
-      <Section n={cat ? 6 : 5} title="Tavsif" hint="Ixtiyoriy: sog'lom, emlangan, sutli va hokazo." error={errors.description} field="description">
+      <Section n={cat ? 6 : 5} title="Tavsif" error={errors.description} field="description">
         <textarea
           value={description}
           maxLength={DESCRIPTION_MAX}
@@ -509,9 +524,11 @@ export function Form({ meta, userPhone, editing }: { meta: Meta; userPhone: stri
           className={`${input} h-auto py-3 leading-relaxed`}
           placeholder="Masalan: sog'lom, emlangan, kuniga 15 litr sut beradi."
         />
-        <p className="mt-1 text-right text-sm text-wood-500">
-          {description.length} / {DESCRIPTION_MAX}
-        </p>
+        {description.length > DESCRIPTION_MAX - 100 && (
+          <p className="mt-1 text-right font-semibold text-wood-500">
+            {description.length} / {DESCRIPTION_MAX}
+          </p>
+        )}
       </Section>
 
       <Section n={cat ? 7 : 6} title="Telefon" error={errors.phone} field="phone">
@@ -541,7 +558,7 @@ export function Form({ meta, userPhone, editing }: { meta: Meta; userPhone: stri
         )}
       </Section>
 
-      <div className="safe-bottom sticky bottom-0 -mx-4 border-t border-wood-100 bg-cream/95 px-4 pt-4 backdrop-blur-md sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+      <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] -mx-4 rounded-2xl bg-cream/95 px-4 py-3 backdrop-blur-md sm:static sm:mx-0 sm:bg-transparent sm:p-0">
         {submitError && <p className="mb-3 rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-800">{submitError}</p>}
         <button
           type="submit"
@@ -553,16 +570,11 @@ export function Form({ meta, userPhone, editing }: { meta: Meta; userPhone: stri
             : uploading
               ? 'Fayllar yuklanmoqda…'
               : live
-                ? 'Tahrirni moderatorga yuborish'
+                ? 'Tahrirni yuborish'
                 : editing
                   ? 'Tuzatib qayta yuborish'
-                  : 'Moderatorga yuborish'}
+                  : 'Yuborish'}
         </button>
-        <p className="mt-2 text-center text-sm text-wood-500">
-          {live
-            ? "Kanaldagi post moderator tasdiqlagandan keyin o'zgaradi."
-            : "Yuborish bilan e'lon to'g'ri ekanini tasdiqlaysiz."}
-        </p>
       </div>
     </form>
   );
@@ -580,11 +592,6 @@ function EditDone({ id, live }: { id: number; live: boolean }) {
       <p className="mt-3 font-display text-2xl font-semibold text-wood-800">
         {live ? 'Tahrir moderatorga yuborildi' : "E'lon qayta yuborildi"}
       </p>
-      <p className="mx-auto mt-2 max-w-md text-wood-600">
-        {live
-          ? "Tasdiqlansa, saytdagi e'lon va kanaldagi post yangilanadi. Javob botga keladi."
-          : "Moderator ko'rib chiqadi; javob botga keladi."}
-      </p>
       <Link href={`/kabinet/elon/${id}`} className="press mt-6 inline-block rounded-xl bg-grass-600 px-5 py-3 font-bold text-white hover:bg-grass-700">
         E&apos;longa qaytish
       </Link>
@@ -598,14 +605,15 @@ const input =
 function Section({
   n,
   title,
-  hint,
+  locked,
   error,
   field,
   children,
 }: {
   n: number;
   title: string;
-  hint?: string;
+  /** Shown with a lock: can't be changed here. */
+  locked?: boolean;
   error?: string;
   field?: string;
   children: React.ReactNode;
@@ -618,10 +626,12 @@ function Section({
       <legend className="sr-only">{title}</legend>
       <div className="mb-4 flex items-center gap-3">
         <span className="wood grid size-8 shrink-0 place-items-center rounded-lg font-display font-bold text-sun-300">{n}</span>
-        <div>
-          <h2 className="font-display text-xl leading-tight font-semibold text-wood-800">{title}</h2>
-          {hint && <p className="text-sm text-wood-500">{hint}</p>}
-        </div>
+        <h2 className="font-display text-xl leading-tight font-semibold text-wood-800">{title}</h2>
+        {locked && (
+          <span className="ml-auto text-lg" role="img" aria-label="O'zgartirib bo'lmaydi">
+            🔒
+          </span>
+        )}
       </div>
       {children}
       {error && <p className="mt-3 text-[15px] font-semibold text-red-700">{error}</p>}
@@ -678,9 +688,6 @@ function Done({ id }: { id: number }) {
         <CheckIcon width={34} height={34} strokeWidth={3} />
       </span>
       <h2 className="mt-5 font-display text-3xl font-semibold text-wood-800">E&apos;lon #{id} yuborildi</h2>
-      <p className="mx-auto mt-2 max-w-md leading-relaxed text-wood-600">
-        Moderator tekshirgach, e&apos;lon kanal va saytda chiqadi. Javob Telegram botga keladi.
-      </p>
       <div className="mt-6 flex flex-wrap justify-center gap-2">
         <Link href="/kabinet" className="press rounded-xl bg-grass-600 px-5 py-3 font-bold text-white">
           Mening e&apos;lonlarim

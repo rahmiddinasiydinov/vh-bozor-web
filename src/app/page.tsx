@@ -2,72 +2,32 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { StepBadge } from '@/components/PageHeader';
 import { CardsSkeleton, ListingCard } from '@/components/ListingCard';
-import { ArrowIcon, InstagramIcon, PinIcon, SearchIcon, ShieldIcon, TelegramIcon } from '@/components/icons';
+import { ArrowIcon, InstagramIcon, PinIcon, ShieldIcon, TelegramIcon } from '@/components/icons';
 import { getListings, getMeta, getStats } from '@/lib/api';
 import { BOT_URL, CHANNEL_URL, INSTAGRAM_URL } from '@/lib/config';
 import type { Region } from '@/lib/types';
 
-const select =
-  'h-12 w-full rounded-xl bg-wood-50 px-3 text-[15px] font-semibold text-wood-800 outline-none focus-visible:ring-3 focus-visible:ring-sun-400 sm:w-auto sm:flex-1';
-
-export default async function Home() {
-  const meta = await getMeta();
+export default async function Home({ searchParams }: PageProps<'/'>) {
+  const [meta, params] = await Promise.all([getMeta(), searchParams]);
+  // Animal tiles filter the listings below in place (?category=…); tapping the chosen one clears it.
+  const picked = meta.categories.find((c) => c.slug === params.category);
 
   return (
     <>
       {/* ---------- hero ---------- */}
-      <section className="meadow relative overflow-hidden">
+      <section className="meadow relative overflow-hidden max-sm:sr-only">
         <Grass />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pt-12 pb-24 md:grid-cols-[1.15fr_1fr] md:pt-16 md:pb-32">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pt-5 pb-16 sm:pt-12 sm:pb-24 md:grid-cols-[1.15fr_1fr] md:pt-16 md:pb-32">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white ring-1 ring-white/25">
+            <p className="hidden items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white ring-1 ring-white/25 sm:inline-flex">
               <PinIcon width={15} height={15} /> Andijon · Farg&apos;ona · Namangan
             </p>
-            <h1 className="mt-5 font-display text-4xl leading-[1.05] font-bold text-white sm:text-5xl lg:text-6xl">
+            <h1 className="sr-only font-display leading-[1.05] sm:not-sr-only sm:mt-5 sm:block sm:text-4xl font-bold text-white sm:text-5xl lg:text-6xl">
               Vodiyning <span className="text-sun-300">chorva bozori</span> bir joyda
             </h1>
-            <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/90">
-              Vodiy bo&apos;ylab buqa, sigir, qo&apos;y, echki va boshqa hayvonlar e&apos;lonlari. Kerakli hayvonni toping va
-              e&apos;londagi raqamga qo&apos;ng&apos;iroq qiling.
-            </p>
-
-            <form action="/elonlar" className="mt-8 max-w-xl rounded-2xl bg-white p-2 shadow-sign">
-              <label className="relative block">
-                <span className="sr-only">Qidirish</span>
-                <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-wood-400" width={18} height={18} />
-                <input
-                  name="q"
-                  placeholder="Zoti yoki tuman: Simmental, Asaka…"
-                  className="h-12 w-full rounded-xl px-3 pl-10 text-[16px] text-wood-900 outline-none placeholder:text-wood-300 focus-visible:ring-3 focus-visible:ring-sun-400"
-                />
-              </label>
-              <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-                <label className="sr-only" htmlFor="hero-category">Hayvon turi</label>
-                <select id="hero-category" name="category" defaultValue="" className={select}>
-                  <option value="">Barcha hayvonlar</option>
-                  {meta.categories.map((c) => (
-                    <option key={c.slug} value={c.slug}>
-                      {c.emoji} {c.name}
-                    </option>
-                  ))}
-                </select>
-                <label className="sr-only" htmlFor="hero-region">Viloyat</label>
-                <select id="hero-region" name="region" defaultValue="" className={select}>
-                  <option value="">Butun vodiy</option>
-                  {meta.regions.map((r) => (
-                    <option key={r.slug} value={r.slug}>
-                      {r.name} viloyati
-                    </option>
-                  ))}
-                </select>
-                <button type="submit" className="press h-12 rounded-xl bg-grass-600 px-6 font-bold text-white hover:bg-grass-700">
-                  Qidirish
-                </button>
-              </div>
-            </form>
           </div>
 
-          <div className="relative mx-auto w-full max-w-sm md:max-w-none">
+          <div className="relative mx-auto hidden w-full max-w-sm md:block md:max-w-none">
             <div className="absolute -inset-6 rounded-full bg-sun-300/25 blur-3xl" aria-hidden />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -84,41 +44,21 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ---------- categories ---------- */}
-      <section className="relative z-10 mx-auto -mt-12 max-w-6xl px-4">
-        <div className="rounded-3xl border border-wood-100 bg-white p-4 shadow-card sm:p-6">
-          <h2 className="font-display text-2xl font-semibold text-wood-800">Qaysi hayvon kerak?</h2>
-          <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-10">
-            {meta.categories.map((c) => (
-              <Link
-                key={c.slug}
-                href={`/elonlar?category=${c.slug}`}
-                className="press group flex flex-col items-center gap-1 rounded-2xl bg-wood-50 px-2 py-3 text-center hover:bg-grass-50"
-              >
-                <span className="text-3xl transition-transform duration-200 group-hover:scale-110" aria-hidden>
-                  {c.emoji}
-                </span>
-                <span className="text-sm font-bold text-wood-800">{c.name}</span>
-                <Suspense fallback={<span className="h-4" />}>
-                  <CategoryCount slug={c.slug} />
-                </Suspense>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ---------- latest ---------- */}
-      <section className="mx-auto mt-14 max-w-6xl px-4">
-        <SectionTitle title="Yangi e'lonlar" lead="Moderator tasdiqlagan, sotuvdagi hayvonlar." href="/elonlar" more="Hammasi" />
-        <Suspense fallback={<CardsSkeleton />}>
-          <Latest />
+      <section id="elonlar" className="mx-auto mt-8 max-w-6xl scroll-mt-20 px-4 sm:mt-14">
+        <SectionTitle
+          title={picked ? `${picked.emoji} ${picked.name}` : "Yangi e'lonlar"}
+          href={picked ? `/elonlar?category=${picked.slug}` : '/elonlar'}
+          more="Hammasi"
+        />
+        <Suspense key={picked?.slug ?? 'all'} fallback={<CardsSkeleton />}>
+          <Latest category={picked?.slug} />
         </Suspense>
       </section>
 
       {/* ---------- regions ---------- */}
-      <section className="mx-auto mt-20 max-w-6xl px-4">
-        <SectionTitle title="Viloyatlar bo'yicha" lead="Hozircha Farg'ona vodiysining uchta viloyatida." />
+      <section className="mx-auto mt-20 hidden max-w-6xl px-4 md:block">
+        <SectionTitle title="Viloyatlar bo'yicha" />
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {meta.regions.map((r) => (
             <RegionCard key={r.slug} region={r} />
@@ -127,32 +67,28 @@ export default async function Home() {
       </section>
 
       {/* ---------- how it works ---------- */}
-      <section className="mx-auto mt-20 max-w-6xl px-4">
+      <section className="mx-auto mt-20 hidden max-w-6xl px-4 md:block">
         <SectionTitle title="Qanday ishlaydi" href="/qanday-ishlaydi" more="Batafsil" />
         <ol className="mt-6 grid gap-4 md:grid-cols-3">
           {[
-            { title: "E'lon bering", text: 'Saytda yoki Telegram botda: hayvon turi, manzil, rasm va narx.' },
-            { title: 'Moderator tekshiradi', text: "Tasdiqlangan e'lon Telegram kanal va saytda chiqadi." },
-            { title: "Xaridor qo'ng'iroq qiladi", text: "E'londa sizning raqamingiz turadi, xaridor sizga o'zi bog'lanadi." },
+            { title: "E'lon bering" },
+            { title: 'Moderator tekshiradi' },
+            { title: "Xaridor qo'ng'iroq qiladi" },
           ].map((s, i) => (
             <li key={s.title} className="rounded-2xl border border-wood-100 bg-white p-6 shadow-card">
               <StepBadge n={i + 1} />
               <h3 className="mt-4 font-display text-xl font-semibold text-wood-800">{s.title}</h3>
-              <p className="mt-2 leading-relaxed text-wood-600">{s.text}</p>
             </li>
           ))}
         </ol>
       </section>
 
       {/* ---------- safety + faq teasers ---------- */}
-      <section className="mx-auto mt-6 grid max-w-6xl gap-4 px-4 md:grid-cols-2">
+      <section className="mx-auto mt-6 hidden max-w-6xl gap-4 px-4 md:grid md:grid-cols-2">
         <Link href="/xavfsiz-savdo" className="lift group flex gap-4 rounded-3xl bg-sun-200/70 p-6 sm:p-8">
           <ShieldIcon width={36} height={36} className="shrink-0 text-wood-700" />
           <div>
             <p className="font-display text-xl font-semibold text-wood-800">Xavfsiz savdo</p>
-            <p className="mt-1 leading-relaxed text-wood-700">
-              Ko&apos;rmasdan pul o&apos;tkazmang. Aldanmaslik uchun 6 ta oddiy qoida.
-            </p>
             <span className="mt-3 inline-flex items-center gap-1 font-bold text-wood-800 group-hover:gap-2">
               O&apos;qish <ArrowIcon width={16} height={16} />
             </span>
@@ -164,9 +100,6 @@ export default async function Home() {
           </span>
           <div>
             <p className="font-display text-xl font-semibold text-wood-800">Savollar bormi?</p>
-            <p className="mt-1 leading-relaxed text-wood-700">
-              Pullikmi? Kuniga nechta e&apos;lon? Rad etilsa nima qilaman? Javoblar shu yerda.
-            </p>
             <span className="mt-3 inline-flex items-center gap-1 font-bold text-grass-800 group-hover:gap-2">
               Javoblar <ArrowIcon width={16} height={16} />
             </span>
@@ -175,17 +108,13 @@ export default async function Home() {
       </section>
 
       {/* ---------- telegram band ---------- */}
-      <section className="mx-auto mt-16 max-w-6xl px-4">
-        <div className="wood relative overflow-hidden rounded-3xl px-6 py-10 shadow-sign sm:px-10">
-          <div className="relative grid items-center gap-6 md:grid-cols-[1fr_auto]">
+      <section className="mx-auto mt-10 max-w-6xl px-4 sm:mt-16">
+        <div className="wood relative overflow-hidden rounded-3xl px-5 py-7 shadow-sign sm:px-10 sm:py-10">
+          <div className="relative grid items-center gap-6 max-sm:text-center md:grid-cols-[1fr_auto]">
             <div>
-              <h2 className="font-display text-3xl font-semibold text-white">
+              <h2 className="max-sm:text-center font-display text-2xl font-semibold text-white sm:text-3xl">
                 E&apos;lonlar <span className="text-sun-300">Telegram kanalda</span> ham
               </h2>
-              <p className="mt-2 max-w-xl text-wood-100/85">
-                Har bir tasdiqlangan e&apos;lon kanalga ham chiqadi. Kanal va Instagramda chorvachilik bo&apos;yicha
-                foydali maslahatlar ham bor.
-              </p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row md:flex-col">
               <a
@@ -200,7 +129,7 @@ export default async function Home() {
                 href={BOT_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="press flex items-center justify-center gap-2 rounded-xl bg-white/10 px-5 py-3 font-bold text-white ring-1 ring-white/25 hover:bg-white/15"
+                className="press hidden items-center justify-center gap-2 rounded-xl bg-white/10 px-5 py-3 font-bold text-white ring-1 ring-white/25 hover:bg-white/15 sm:flex"
               >
                 <TelegramIcon /> Botda e&apos;lon berish
               </a>
@@ -208,7 +137,7 @@ export default async function Home() {
                 href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="press flex items-center justify-center gap-2 rounded-xl bg-white/10 px-5 py-3 font-bold text-white ring-1 ring-white/25 hover:bg-white/15"
+                className="press hidden items-center justify-center gap-2 rounded-xl bg-white/10 px-5 py-3 font-bold text-white ring-1 ring-white/25 hover:bg-white/15 sm:flex"
               >
                 <InstagramIcon /> Instagram
               </a>
@@ -220,12 +149,11 @@ export default async function Home() {
   );
 }
 
-function SectionTitle({ title, lead, href, more }: { title: string; lead?: string; href?: string; more?: string }) {
+function SectionTitle({ title, href, more }: { title: string; href?: string; more?: string }) {
   return (
-    <div className="flex items-end justify-between gap-4">
+    <div className="flex items-end justify-between gap-4 max-sm:flex-col max-sm:items-center max-sm:gap-1">
       <div>
-        <h2 className="font-display text-3xl font-semibold text-wood-800">{title}</h2>
-        {lead && <p className="mt-1 text-wood-600">{lead}</p>}
+        <h2 className="max-sm:text-center font-display text-3xl font-semibold text-wood-800">{title}</h2>
       </div>
       {href && (
         <Link href={href} className="flex shrink-0 items-center gap-1.5 font-bold text-grass-700 hover:text-grass-800">
@@ -263,8 +191,9 @@ async function RegionCount({ slug }: { slug: string }) {
   return <span className="rounded-full bg-sun-400 px-3 py-1 text-sm font-bold text-wood-900">{n ? `${n} ta e'lon` : "E'lon kutilmoqda"}</span>;
 }
 
-async function Latest() {
-  const [{ items }, meta] = await Promise.all([getListings('limit=8'), getMeta()]);
+async function Latest({ category }: { category?: string }) {
+  const query = new URLSearchParams({ limit: '8', ...(category && { category }) });
+  const [{ items }, meta] = await Promise.all([getListings(query.toString()), getMeta()]);
   if (items.length === 0) {
     return (
       <div className="mt-6 rounded-2xl border-2 border-dashed border-wood-200 p-10 text-center text-wood-600">
@@ -303,12 +232,6 @@ async function LiveSticker() {
       </span>
     </Link>
   );
-}
-
-async function CategoryCount({ slug }: { slug: string }) {
-  const { byCategory } = await getStats();
-  const n = byCategory[slug] ?? 0;
-  return <span className="text-xs font-semibold text-wood-500">{n ? `${n} ta` : '—'}</span>;
 }
 
 /** The logo's mountain line, as a faint backdrop for region cards. */

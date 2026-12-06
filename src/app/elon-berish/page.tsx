@@ -11,10 +11,7 @@ export default async function PostPage() {
   const meta = await getMeta();
   return (
     <div className="mx-auto max-w-3xl px-4 pt-8">
-      <h1 className="font-display text-3xl font-semibold text-wood-800 sm:text-4xl">E&apos;lon berish</h1>
-      <p className="mt-2 text-wood-600">
-        Bepul. Moderator tekshirgach, e&apos;lon Telegram kanal va saytda chiqadi.
-      </p>
+      <h1 className="max-sm:text-center font-display text-3xl font-semibold text-wood-800 sm:text-4xl">E&apos;lon berish</h1>
       <ListingForm meta={meta} />
     </div>
   );

@@ -67,17 +67,15 @@ export default function HowItWorksPage() {
   return (
     <>
       <PageHeader
-        kicker="Sotuvchi va xaridor uchun"
         title="Qanday ishlaydi"
-        lead="Hayvon egasi e'lon beradi, moderator tekshiradi, xaridor e'londagi raqamga qo'ng'iroq qiladi."
       />
 
       <div className="mx-auto max-w-4xl px-4">
         <section className="mt-12">
-          <h2 className="font-display text-3xl font-semibold text-wood-800">Sotuvchi uchun</h2>
+          <h2 className="max-sm:text-center font-display text-3xl font-semibold text-wood-800">Sotuvchi uchun</h2>
           <ol className="mt-6 space-y-4">
             {SELLER.map((s, i) => (
-              <li key={s.title} className="flex gap-4 rounded-2xl border border-wood-100 bg-white p-5 shadow-card sm:p-6">
+              <li key={s.title} className="flex gap-4 rounded-2xl border border-wood-100 bg-white p-5 shadow-card max-sm:flex-col max-sm:items-center max-sm:text-center sm:p-6">
                 <StepBadge n={i + 1} />
                 <div>
                   <h3 className="font-display text-xl font-semibold text-wood-800">{s.title}</h3>
@@ -86,7 +84,7 @@ export default function HowItWorksPage() {
               </li>
             ))}
           </ol>
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap gap-2 max-sm:justify-center">
             <Link href="/elon-berish" className="press rounded-xl bg-sun-400 px-5 py-3 font-bold text-wood-900 hover:bg-sun-300">
               Saytda e&apos;lon berish
             </Link>
@@ -102,17 +100,17 @@ export default function HowItWorksPage() {
         </section>
 
         <section className="mt-16">
-          <h2 className="font-display text-3xl font-semibold text-wood-800">Xaridor uchun</h2>
+          <h2 className="max-sm:text-center font-display text-3xl font-semibold text-wood-800">Xaridor uchun</h2>
           <ol className="mt-6 grid gap-4 md:grid-cols-3">
             {BUYER.map((s, i) => (
-              <li key={s.title} className="rounded-2xl border border-wood-100 bg-white p-5 shadow-card sm:p-6">
+              <li key={s.title} className="rounded-2xl border border-wood-100 bg-white p-5 shadow-card max-sm:flex max-sm:flex-col max-sm:items-center max-sm:text-center sm:p-6">
                 <StepBadge n={i + 1} />
                 <h3 className="mt-4 font-display text-xl font-semibold text-wood-800">{s.title}</h3>
                 <p className="mt-1.5 leading-relaxed text-wood-600">{s.text}</p>
               </li>
             ))}
           </ol>
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap gap-2 max-sm:justify-center">
             <Link href="/elonlar" className="press rounded-xl bg-grass-600 px-5 py-3 font-bold text-white hover:bg-grass-700">
               E&apos;lonlarni ko&apos;rish
             </Link>
@@ -128,7 +126,7 @@ export default function HowItWorksPage() {
         </section>
 
         <section className="mt-16" id="savollar">
-          <h2 className="font-display text-3xl font-semibold text-wood-800">Ko&apos;p so&apos;raladigan savollar</h2>
+          <h2 className="max-sm:text-center font-display text-3xl font-semibold text-wood-800">Ko&apos;p so&apos;raladigan savollar</h2>
           <div className="mt-6 divide-y divide-wood-100 overflow-hidden rounded-2xl border border-wood-100 bg-white shadow-card">
             {FAQ.map((f) => (
               <details key={f.q} className="group">

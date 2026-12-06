@@ -29,15 +29,15 @@ export function EditListing({ id, meta }: { id: string; meta: Meta }) {
 
   const reason =
     l === null
-      ? "E'lon topilmadi."
+      ? "E'lon topilmadi"
       : l.status === 'approved' && l.editWaiting
-        ? "Oldingi tahrir hali moderatorda. Javobdan keyin yana tahrirlash mumkin."
+        ? "✏️ Tahrir tekshirilmoqda"
         : l.status !== 'approved' && l.status !== 'rejected'
           ? l.status === 'pending'
-            ? "E'lon moderatorda. Tekshirilgach tahrirlash mumkin bo'ladi."
-            : "Bu e'lonni endi tahrirlab bo'lmaydi."
+            ? "⏳ Tekshirilmoqda"
+            : "🔒 Tahrirlab bo'lmaydi"
           : l.deleteRequested
-            ? "O'chirish so'ralgan e'lonni tahrirlab bo'lmaydi."
+            ? "🗑 O'chirish so'ralgan"
             : null;
   if (reason || !l) {
     return (
@@ -52,13 +52,8 @@ export function EditListing({ id, meta }: { id: string; meta: Meta }) {
 
   return (
     <>
-      <h1 className="mt-4 font-display text-3xl font-semibold text-wood-800">E&apos;lon #{l.id} ni tahrirlash</h1>
-      <p className="mt-2 text-wood-600">
-        {l.status === 'approved'
-          ? "O'zgarishlar moderatorga boradi. Tasdiqlangunicha saytda va kanalda eski matn turadi."
-          : "Moderator izohi bo'yicha tuzating va qayta yuboring."}
-      </p>
-      {l.rejectReason && <p className="mt-3 rounded-xl bg-red-50 px-4 py-3 text-red-800">Rad etish sababi: {l.rejectReason}</p>}
+      <h1 className="max-sm:text-center mt-4 font-display text-3xl font-semibold text-wood-800">E&apos;lon #{l.id} ni tahrirlash</h1>
+      {l.rejectReason && <p className="mt-3 rounded-xl bg-red-50 px-4 py-3 text-red-800">❌ {l.rejectReason}</p>}
       <Form meta={meta} userPhone={me.user.phone} editing={l} />
     </>
   );

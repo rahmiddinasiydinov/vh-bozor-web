@@ -25,7 +25,7 @@ export function Cabinet({ categories }: { categories: Category[] }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4 max-sm:flex-col max-sm:text-center">
         <Avatar user={user} className="size-14 rounded-2xl font-display text-2xl" />
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-display text-2xl font-semibold text-wood-800">{user.firstName ?? 'Foydalanuvchi'}</h1>
@@ -40,11 +40,8 @@ export function Cabinet({ categories }: { categories: Category[] }) {
       </div>
 
       {!user.registered && (
-        <div className="mt-6 rounded-2xl border border-sun-400 bg-sun-200/60 p-5">
-          <p className="font-bold text-wood-800">E&apos;lon berish uchun botda ro&apos;yxatdan o&apos;ting</p>
-          <p className="mt-1 text-wood-700">
-            Botda /start bosib, telefon raqamingizni yuboring. Keyin shu sahifani yangilang.
-          </p>
+        <div className="mt-6 rounded-2xl border border-sun-400 bg-sun-200/60 p-5 max-sm:text-center">
+          <p className="font-bold text-wood-800">Botda ro&apos;yxatdan o&apos;ting</p>
           <a
             href={BOT_URL}
             target="_blank"
@@ -56,8 +53,8 @@ export function Cabinet({ categories }: { categories: Category[] }) {
         </div>
       )}
 
-      <div className="mt-10 flex items-center justify-between gap-4">
-        <h2 className="font-display text-2xl font-semibold text-wood-800">Mening e&apos;lonlarim</h2>
+      <div className="mt-10 flex items-center justify-between gap-4 max-sm:flex-col">
+        <h2 className="max-sm:text-center font-display text-2xl font-semibold text-wood-800">Mening e&apos;lonlarim</h2>
         <Link
           href="/elon-berish"
           className="press flex items-center gap-1.5 rounded-xl bg-sun-400 px-4 py-2.5 font-bold text-wood-900 hover:bg-sun-300"
@@ -116,12 +113,12 @@ function OwnListing({ listing: l, category }: { listing: Me['listings'][number];
             <span className="ml-auto rounded-lg bg-black/65 px-2 py-1 text-[13px] font-bold text-white shadow-sm backdrop-blur-sm">{note}</span>
           )}
         </div>
-        <div className="p-3.5 text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.35)]">
+        <div className="flex flex-col p-3.5 text-white max-sm:items-center max-sm:text-center [text-shadow:0_1px_2px_rgb(0_0_0/0.35)]">
           <p className="font-display text-xl leading-tight font-semibold">
             <span className={l.status === 'sold' ? 'text-white/60 line-through' : 'text-sun-300'}>{shortPrice(l.price, l.currency)}</span>
           </p>
           {facts.length > 0 && <p className="line-clamp-1 text-sm font-semibold">{facts.join(' · ')}</p>}
-          <div className="mt-1 flex items-center justify-between gap-2 text-[13px] text-white/80">
+          <div className="mt-1 flex items-center justify-between gap-2 text-[13px] text-white/80 max-sm:max-w-full max-sm:flex-col max-sm:gap-0.5">
             <span className="flex min-w-0 items-center gap-1">
               <PinIcon width={14} height={14} className="shrink-0" />
               <span className="truncate">{l.district}</span>

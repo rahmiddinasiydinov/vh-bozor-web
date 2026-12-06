@@ -45,7 +45,7 @@ export type Stats = {
   byRegion: Record<string, number>;
 };
 
-export type OwnStatus = 'pending' | 'approved' | 'rejected' | 'sold' | 'withdrawn' | 'deleted';
+export type OwnStatus = 'draft' | 'pending' | 'approved' | 'rejected' | 'sold' | 'withdrawn' | 'deleted';
 
 export type Me = {
   user: {

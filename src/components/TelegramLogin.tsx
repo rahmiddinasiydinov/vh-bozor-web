@@ -93,21 +93,13 @@ export function TelegramLogin({ onDone }: { onDone?: () => void }) {
         <TelegramIcon width={22} height={22} /> Telegram orqali kirish
       </a>
 
-      {waiting ? (
-        <div className="flex flex-col items-center gap-1 text-center text-sm text-wood-600" role="status">
-          <p className="flex items-center gap-2 font-semibold">
-            <span className="size-3 animate-ping rounded-full bg-[#229ED9]" aria-hidden />
-            Telegramda «Ha, saytga kirish» tugmasini bosing
-          </p>
-          <p>
-            Telegram ochilmadimi?{' '}
-            <a href={start?.url} target="_blank" rel="noreferrer" className="font-bold text-[#229ED9] underline">
-              Qayta ochish
-            </a>
-          </p>
+      {waiting && (
+        <div className="flex items-center gap-3" role="status" aria-label="Telegramda tasdiqlash kutilmoqda">
+          <span className="size-3 animate-ping rounded-full bg-[#229ED9]" aria-hidden />
+          <a href={start?.url} target="_blank" rel="noreferrer" className="press rounded-xl border border-wood-200 bg-white px-4 py-2 font-bold text-wood-700">
+            ↻ Qayta ochish
+          </a>
         </div>
-      ) : (
-        <p className="text-center text-sm text-wood-500">Parol kerak emas: Telegram ochiladi, bitta tugmani bosasiz.</p>
       )}
 
       {error && <p className="rounded-xl bg-red-50 px-4 py-2 text-sm font-semibold text-red-700">{error}</p>}

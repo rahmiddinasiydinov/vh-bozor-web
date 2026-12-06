@@ -2,22 +2,21 @@
 import { Avatar } from './Avatar';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense } from 'react';
 import { useAuth } from '@/lib/auth';
 import { NAV } from '@/lib/nav';
-import { CloseIcon, PlusIcon } from './icons';
+import { PlusIcon } from './icons';
 
 export function Header() {
   const { me } = useAuth();
-  const [open, setOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-40 border-b border-wood-100 bg-cream/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 lg:gap-6">
+      <div className="mx-auto flex h-14 max-w-6xl lg:h-16 items-center gap-3 px-4 lg:gap-6">
         <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Vodiy Hayvon Bozor, bosh sahifa">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.jpg" alt="" width={40} height={40} className="size-10 rounded-xl shadow-sm" />
-          <span className="hidden font-display text-lg leading-none font-semibold text-wood-800 sm:block">
+          <img src="/logo.jpg" alt="" width={40} height={40} className="size-9 rounded-xl shadow-sm lg:size-10" />
+          <span className="font-display text-lg leading-none font-semibold text-wood-800 lg:max-xl:hidden">
             Vodiy <span className="text-grass-600">Hayvon</span> Bozor
           </span>
         </Link>
@@ -28,7 +27,7 @@ export function Header() {
           </Suspense>
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto hidden items-center gap-2 lg:flex">
           {me === undefined ? (
             <span className="h-9 w-20 animate-pulse rounded-lg bg-wood-100" aria-hidden />
           ) : me ? (
@@ -53,54 +52,9 @@ export function Header() {
               E&apos;lon <span className="hidden sm:inline">berish</span>
             </span>
           </Link>
-          <button
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            className="press grid size-10 place-items-center rounded-xl text-wood-700 hover:bg-wood-100 lg:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? 'Menyuni yopish' : 'Menyu'}
-          >
-            {open ? <CloseIcon /> : <MenuIcon />}
-          </button>
         </div>
       </div>
-
-      {open && (
-        <Suspense fallback={null}>
-          <MobileMenu onClose={() => setOpen(false)} />
-        </Suspense>
-      )}
     </header>
-  );
-}
-
-function MobileMenu({ onClose }: { onClose: () => void }) {
-  const pathname = usePathname();
-  // Following a link closes the menu.
-  const [openedAt] = useState(pathname);
-  useEffect(() => {
-    if (pathname !== openedAt) onClose();
-  }, [pathname, openedAt, onClose]);
-
-  return (
-    <nav id="mobile-menu" aria-label="Asosiy" className="border-t border-wood-100 bg-cream px-4 pt-2 pb-4 lg:hidden">
-      <ul className="mx-auto max-w-6xl">
-        {NAV.map((item) => (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              onClick={onClose}
-              className={`block rounded-xl px-3 py-3 text-lg font-bold ${
-                pathname === item.href ? 'bg-grass-100 text-grass-800' : 'text-wood-800 hover:bg-wood-100'
-              }`}
-            >
-              {item.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }
 
@@ -127,9 +81,3 @@ function NavLinks({ pathname }: { pathname?: string }) {
     </>
   );
 }
-
-const MenuIcon = () => (
-  <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden>
-    <path d="M4 7h16M4 12h16M4 17h16" />
-  </svg>
-);

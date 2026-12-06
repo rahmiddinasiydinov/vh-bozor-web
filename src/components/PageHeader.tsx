@@ -1,15 +1,9 @@
 /** Green band at the top of the content pages, matching the home hero. */
-export function PageHeader({ kicker, title, lead }: { kicker?: string; title: string; lead?: string }) {
+export function PageHeader({ title }: { title: string }) {
   return (
     <section className="meadow">
-      <div className="mx-auto max-w-4xl px-4 pt-12 pb-14 sm:pt-16 sm:pb-16">
-        {kicker && (
-          <p className="inline-block rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white ring-1 ring-white/25">
-            {kicker}
-          </p>
-        )}
-        <h1 className="mt-4 font-display text-4xl leading-tight font-bold text-white sm:text-5xl">{title}</h1>
-        {lead && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-white/90">{lead}</p>}
+      <div className="mx-auto max-w-4xl px-4 pt-10 pb-12 sm:pt-14 sm:pb-14">
+        <h1 className="max-sm:text-center font-display text-4xl leading-tight font-bold text-white sm:text-5xl">{title}</h1>
       </div>
     </section>
   );

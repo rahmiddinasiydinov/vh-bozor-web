@@ -7,6 +7,8 @@ import type { Me } from '@/lib/types';
 /** The parts of https://core.telegram.org/bots/webapps used here. */
 type WebApp = {
   initData: string;
+  /** Unverified copy of initData; only used to compare ids, the backend verifies initData. */
+  initDataUnsafe: { user?: { id: number } };
   version: string;
   ready(): void;
   expand(): void;
@@ -69,9 +71,11 @@ export function TelegramMiniApp() {
     });
   }, []);
 
-  // Logged in as whoever opened the app; an existing session stays.
+  // Logged in as whoever opened the app. A saved session of another Telegram account (the
+  // WebView keeps one storage for all accounts on the device) is replaced.
   useEffect(() => {
-    if (!app || me !== null) return;
+    if (!app || me === undefined) return;
+    if (me && me.user.id === app.initDataUnsafe.user?.id) return;
     apiFetch<Me & { token: string }>('/api/auth/miniapp', { method: 'POST', body: JSON.stringify({ initData: app.initData }) })
       .then((res) => login(res.token, res))
       .catch((err) => console.warn('Mini App login failed:', err));

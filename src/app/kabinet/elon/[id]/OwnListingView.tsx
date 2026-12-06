@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Gallery } from '@/components/Gallery';
+import { SubscribeGate } from '@/components/SubscribeGate';
 import { PinIcon, TelegramIcon } from '@/components/icons';
 import { apiFetch, RequestError, useAuth } from '@/lib/auth';
 import { formatDate, formatPrice, priceNote } from '@/lib/format';
@@ -13,10 +14,10 @@ type Action = 'sold' | 'withdraw' | 'hide' | 'show' | 'delete';
 type Confirmable = 'sold' | 'withdraw' | 'delete';
 
 const ASK: Record<Confirmable, { text: string; yes: string }> = {
-  sold: { text: "Sotildi deb belgilansinmi? Kanaldagi post ham «SOTILDI» bo'ladi, buni qaytarib bo'lmaydi.", yes: 'Ha, sotildi' },
-  withdraw: { text: "E'lon qaytarib olinsinmi? U kanalga chiqmaydi.", yes: 'Ha, qaytarib olaman' },
+  sold: { text: 'Sotildimi?', yes: 'Ha, sotildi' },
+  withdraw: { text: 'Qaytarib olinsinmi?', yes: 'Ha, qaytarib olaman' },
   delete: {
-    text: "O'chirasizmi? So'rov adminga boradi; tasdiqlansa e'lon saytdan va kanaldan o'chadi.",
+    text: "O'chirilsinmi?",
     yes: "Ha, o'chirishni so'rayman",
   },
 };
@@ -78,7 +79,6 @@ export function OwnListingView({ id, categories }: { id: string; categories: Cat
     return (
       <div className="mt-8 rounded-2xl border-2 border-dashed border-wood-200 p-10 text-center">
         <p className="font-display text-xl font-semibold text-wood-800">E&apos;lon topilmadi</p>
-        <p className="mt-1 text-wood-600">U o&apos;chirilgan, qaytarib olingan yoki sizniki emas.</p>
         <Link href="/kabinet" className="press mt-5 inline-block rounded-xl bg-grass-600 px-4 py-2.5 font-bold text-white">
           Mening e&apos;lonlarim
         </Link>
@@ -109,13 +109,13 @@ export function OwnListingView({ id, categories }: { id: string; categories: Cat
       </div>
 
       <aside className="lg:sticky lg:top-24 lg:row-span-2 lg:self-start">
-        <div className="rounded-3xl border border-wood-100 bg-white p-6 shadow-card">
-          <p className="flex items-center gap-2 text-[15px] font-bold text-wood-600">
+        <div className="rounded-3xl border border-wood-100 bg-white p-6 shadow-card max-sm:text-center">
+          <p className="flex items-center gap-2 text-[15px] font-bold text-wood-600 max-sm:flex-wrap max-sm:justify-center">
             <span className="text-2xl" aria-hidden>
               {category?.emoji}
             </span>
             {category?.name ?? l.category}
-            <span className={`ml-auto rounded-lg px-2.5 py-1 text-sm ${status.tone}`}>{status.label}</span>
+            <span className={`rounded-lg px-2.5 py-1 text-sm sm:ml-auto ${status.tone}`}>{status.label}</span>
           </p>
 
           <h1 className={`mt-3 font-display text-4xl leading-tight font-bold ${l.status === 'sold' ? 'text-wood-400' : 'text-grass-700'}`}>
@@ -123,7 +123,7 @@ export function OwnListingView({ id, categories }: { id: string; categories: Cat
           </h1>
           {note && <p className="mt-1 font-semibold text-wood-500">{note}</p>}
 
-          <p className="mt-4 flex items-start gap-2 text-[17px] font-semibold text-wood-800">
+          <p className="mt-4 flex items-start gap-2 text-[17px] font-semibold text-wood-800 max-sm:justify-center">
             <PinIcon className="mt-0.5 shrink-0 text-grass-600" />
             {l.regionName} viloyati, {l.district}
           </p>
@@ -140,19 +140,30 @@ export function OwnListingView({ id, categories }: { id: string; categories: Cat
           )}
 
           <div className="mt-5 space-y-2 text-[15px]">
-            {l.rejectReason && <p className="rounded-xl bg-red-50 px-4 py-3 text-red-800">Rad etish sababi: {l.rejectReason}</p>}
+            {l.rejectReason && <p className="rounded-xl bg-red-50 px-4 py-3 text-red-800">❌ {l.rejectReason}</p>}
             {l.deleteRequested && (
               <p className="rounded-xl bg-sun-200/70 px-4 py-3 font-semibold text-wood-800">
-                🗑 O&apos;chirish so&apos;ralgan: admin javobini kuting.
+                🗑 O&apos;chirish so&apos;ralgan
               </p>
             )}
             {l.hidden && (
               <p className="rounded-xl bg-wood-50 px-4 py-3 text-wood-700">
-                🙈 Saytda yashirin: xaridorlar ko&apos;rmaydi. Kanaldagi post o&apos;zgarmagan.
+                🙈 Yashirin
               </p>
             )}
-            {l.editWaiting && <p className="rounded-xl bg-wood-50 px-4 py-3 text-wood-700">✏️ Tahrir moderatorda tekshirilmoqda.</p>}
+            {l.editWaiting && <p className="rounded-xl bg-wood-50 px-4 py-3 text-wood-700">✏️ Tahrir tekshirilmoqda</p>}
           </div>
+
+          {/* a website draft waits for the channel subscription */}
+          {l.status === 'draft' && !confirm && (
+            <SubscribeGate
+              onCheck={async () => {
+                await apiFetch(`/api/my/listings/${l.id}/submit`, { method: 'POST' });
+                await refreshMe();
+                await load();
+              }}
+            />
+          )}
 
           {/* actions */}
           {confirm ? (
@@ -199,9 +210,9 @@ export function OwnListingView({ id, categories }: { id: string; categories: Cat
                   ✏️ {l.status === 'rejected' ? 'Tuzatib qayta yuborish' : 'Tahrirlash'}
                 </Link>
               )}
-              {l.status === 'pending' && (
+              {(l.status === 'pending' || l.status === 'draft') && (
                 <button onClick={() => setConfirm('withdraw')} className={plain}>
-                  ↩️ Qaytarib olish
+                  {l.status === 'draft' ? "🗑 O'chirish" : '↩️ Qaytarib olish'}
                 </button>
               )}
               {(onSite || l.status === 'rejected') && !l.deleteRequested && (
@@ -222,7 +233,7 @@ export function OwnListingView({ id, categories }: { id: string; categories: Cat
 
       {l.description && (
         <section className="lg:col-start-1">
-          <h2 className="font-display text-xl font-semibold text-wood-800">Tavsif</h2>
+          <h2 className="max-sm:text-center font-display text-xl font-semibold text-wood-800">Tavsif</h2>
           <p className="mt-2 text-lg leading-relaxed whitespace-pre-line text-wood-700">{l.description}</p>
         </section>
       )}

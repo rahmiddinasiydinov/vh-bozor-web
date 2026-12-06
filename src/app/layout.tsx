@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { Fredoka, Nunito } from 'next/font/google';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
+import { TabBar } from '@/components/TabBar';
 import { TelegramMiniApp } from '@/components/TelegramMiniApp';
 import { AuthProvider } from '@/lib/auth';
 import { SITE_URL } from '@/lib/config';
@@ -43,8 +44,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
             <TelegramMiniApp />
           </Suspense>
           <Header />
-          <main className="flex-1">{children}</main>
+          <main className="main flex-1">{children}</main>
           <Footer />
+          <TabBar />
         </AuthProvider>
       </body>
     </html>

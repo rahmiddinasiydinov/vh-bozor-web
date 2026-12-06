@@ -39,10 +39,7 @@ export function LoginPanel() {
     <div className="rounded-3xl border border-wood-100 bg-white p-8 text-center shadow-card">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo.jpg" alt="" width={88} height={88} className="mx-auto size-22 rounded-2xl shadow-sm" />
-      <h1 className="mt-5 font-display text-3xl font-semibold text-wood-800">Kirish</h1>
-      <p className="mt-2 leading-relaxed text-wood-600">
-        Saytga Telegram hisobingiz orqali kirasiz. Parol kerak emas.
-      </p>
+      <h1 className="max-sm:text-center mt-5 font-display text-3xl font-semibold text-wood-800">Kirish</h1>
       {code && !linkError && (
         <p className="mt-6 font-semibold text-wood-600" role="status">Kirilmoqda…</p>
       )}
@@ -50,16 +47,6 @@ export function LoginPanel() {
       <div className="mt-6">
         <TelegramLogin onDone={done} />
       </div>
-      <ol className="mt-8 space-y-2 rounded-2xl bg-wood-50 p-4 text-left text-[15px] leading-relaxed text-wood-700">
-        <li><b>1.</b> Tugmani bosing: Telegram ochiladi.</li>
-        <li><b>2.</b> Botda «Ha, saytga kirish»ni bosing.</li>
-        <li><b>3.</b> Shu sahifaga qayting: o&apos;zi kiradi.</li>
-      </ol>
-      <p className="mt-3 text-sm text-wood-500">
-        Yoki botga <b className="text-wood-700">/login</b> yozing: u saytga kirish havolasini yuboradi.
-        <br />
-        E&apos;lon berish uchun bot bir marta telefon raqamingizni so&apos;raydi.
-      </p>
     </div>
   );
 }

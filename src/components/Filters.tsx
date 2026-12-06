@@ -2,6 +2,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import type { Meta } from "@/lib/types";
+import { Collapsible } from "./Collapsible";
 import { CloseIcon, FilterIcon, SearchIcon } from "./icons";
 
 const SORTS = [
@@ -33,6 +34,7 @@ export function Filters({
 
   const get = (k: string) => params.get(k) ?? "";
   const region = meta.regions.find((r) => r.slug === get("region"));
+  const cat = meta.categories.find((c) => c.slug === get("category"));
 
   const apply = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
@@ -137,97 +139,129 @@ export function Filters({
         id="filters-panel"
         className={`${open ? "block" : "hidden"} space-y-4 rounded-2xl border border-wood-100 bg-white p-4 shadow-card`}
       >
-        <div
-          className="flex flex-wrap gap-2"
-          role="group"
-          aria-label="Hayvon turi"
+        <Collapsible
+          defaultOpen
+          title={<span className="font-display text-lg font-semibold text-wood-800">Hayvon turi</span>}
+          value={cat && `${cat.emoji} ${cat.name}`}
         >
-          <Chip
-            active={!get("category")}
-            onClick={() => apply({ category: null })}
-          >
-            Hammasi
-          </Chip>
-          {meta.categories.map((c) => (
-            <Chip
-              key={c.slug}
-              active={get("category") === c.slug}
-              onClick={() => apply({ category: c.slug })}
+          <div className="mt-3">
+            <div
+              className="flex flex-wrap gap-2"
+              role="group"
+              aria-label="Hayvon turi"
             >
-              <span aria-hidden>{c.emoji}</span> {c.name}
-            </Chip>
-          ))}
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.3fr_1fr] lg:items-end">
-          <label className="block">
-            <span className="mb-1 block text-sm font-bold text-wood-600">
-              Viloyat
-            </span>
-            <select
-              className={field}
-              value={get("region")}
-              onChange={(e) =>
-                apply({ region: e.target.value, district: null })
-              }
-            >
-              <option value="">Butun vodiy</option>
-              {meta.regions.map((r) => (
-                <option key={r.slug} value={r.slug}>
-                  {r.name}
-                </option>
+              <Chip
+                active={!get("category")}
+                onClick={() => apply({ category: null })}
+              >
+                Hammasi
+              </Chip>
+              {meta.categories.map((c) => (
+                <Chip
+                  key={c.slug}
+                  active={get("category") === c.slug}
+                  onClick={() => apply({ category: c.slug })}
+                >
+                  <span aria-hidden>{c.emoji}</span> {c.name}
+                </Chip>
               ))}
-            </select>
-          </label>
+            </div>
+          </div>
+        </Collapsible>
 
-          <label className="block">
-            <span className="mb-1 block text-sm font-bold text-wood-600">
-              Tuman / shahar
-            </span>
-            <select
-              className={`${field} disabled:opacity-50`}
-              value={get("district")}
-              disabled={!region}
-              onChange={(e) => apply({ district: e.target.value })}
-            >
-              <option value="">{region ? "Hammasi" : "Avval viloyat"}</option>
-              {region?.districts.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
-          </label>
+        <Collapsible
+          defaultOpen={Boolean(region)}
+          title={<span className="font-display text-lg font-semibold text-wood-800">Joylashuv</span>}
+          value={region && [region.name, get("district")].filter(Boolean).join(", ")}
+          className="border-t border-wood-100 pt-4"
+        >
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-1 block text-sm font-bold text-wood-600">
+                Viloyat
+              </span>
+              <select
+                className={field}
+                value={get("region")}
+                onChange={(e) =>
+                  apply({ region: e.target.value, district: null })
+                }
+              >
+                <option value="">Butun vodiy</option>
+                {meta.regions.map((r) => (
+                  <option key={r.slug} value={r.slug}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-          <PriceRange
-            key={`${get("min")}-${get("max")}-${get("currency")}`}
-            min={get("min")}
-            max={get("max")}
-            currency={get("currency")}
-            onApply={apply}
-          />
+            <label className="block">
+              <span className="mb-1 block text-sm font-bold text-wood-600">
+                Tuman / shahar
+              </span>
+              <select
+                className={`${field} disabled:opacity-50`}
+                value={get("district")}
+                disabled={!region}
+                onChange={(e) => apply({ district: e.target.value })}
+              >
+                <option value="">{region ? "Hammasi" : "Avval viloyat"}</option>
+                {region?.districts.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </Collapsible>
 
-          <label className="block">
-            <span className="mb-1 block text-sm font-bold text-wood-600">
-              Tartib
-            </span>
-            <select
-              className={field}
-              value={get("sort") || "new"}
-              onChange={(e) =>
-                apply({
-                  sort: e.target.value === "new" ? null : e.target.value,
-                })
-              }
-            >
-              {SORTS.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </label>
+        <Collapsible
+          defaultOpen={Boolean(get("min") || get("max"))}
+          title={<span className="font-display text-lg font-semibold text-wood-800">Narx</span>}
+          value={(get("min") || get("max")) && "✓"}
+          className="border-t border-wood-100 pt-4"
+        >
+          <div className="mt-3 sm:max-w-md">
+            <PriceRange
+              key={`${get("min")}-${get("max")}-${get("currency")}`}
+              min={get("min")}
+              max={get("max")}
+              currency={get("currency")}
+              onApply={apply}
+            />
+          </div>
+        </Collapsible>
 
+        <Collapsible
+          title={<span className="font-display text-lg font-semibold text-wood-800">Tartib</span>}
+          value={SORTS.find((x) => x.value === (get("sort") || "new"))?.label}
+          className="border-t border-wood-100 pt-4"
+        >
+          <div className="mt-3 sm:max-w-xs">
+            <label className="block">
+              <span className="sr-only">Tartib</span>
+              <select
+                className={field}
+                value={get("sort") || "new"}
+                onChange={(e) =>
+                  apply({
+                    sort: e.target.value === "new" ? null : e.target.value,
+                  })
+                }
+              >
+                {SORTS.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </Collapsible>
+
+        <div className="border-t border-wood-100 pt-4">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:col-span-2 lg:col-span-4">
             <label className="flex cursor-pointer items-center gap-2 text-[15px] font-semibold text-wood-700">
               <input

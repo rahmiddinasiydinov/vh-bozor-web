@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Gallery } from '@/components/Gallery';
-import { BackIcon, PhoneIcon, PinIcon, ShieldIcon, TelegramIcon } from '@/components/icons';
+import { ArrowIcon, BackIcon, PhoneIcon, PinIcon, ShieldIcon, TelegramIcon } from '@/components/icons';
 import { getListing, getMeta } from '@/lib/api';
 import { mediaUrl } from '@/lib/config';
 import { formatDate, formatPhone, formatPrice, priceNote } from '@/lib/format';
@@ -70,13 +70,13 @@ async function Detail({ params }: { params: Props['params'] }) {
       </div>
 
       <aside className="lg:sticky lg:top-24 lg:row-span-2 lg:self-start">
-        <div className="rounded-3xl border border-wood-100 bg-white p-6 shadow-card">
-          <p className="flex items-center gap-2 text-[15px] font-bold text-wood-600">
+        <div className="rounded-3xl border border-wood-100 bg-white p-6 shadow-card max-sm:text-center">
+          <p className="flex items-center gap-2 text-[15px] font-bold text-wood-600 max-sm:flex-wrap max-sm:justify-center">
             <span className="text-2xl" aria-hidden>
               {category?.emoji}
             </span>
             {category?.name ?? l.category}
-            <span className={`ml-auto rounded-lg px-2.5 py-1 text-sm ${sold ? 'bg-red-50 text-red-700' : 'bg-grass-50 text-grass-700'}`}>
+            <span className={`rounded-lg px-2.5 py-1 text-sm sm:ml-auto ${sold ? 'bg-red-50 text-red-700' : 'bg-grass-50 text-grass-700'}`}>
               {sold ? '🔴 Sotildi' : '🟢 Sotuvda'}
             </span>
           </p>
@@ -86,7 +86,7 @@ async function Detail({ params }: { params: Props['params'] }) {
           </h1>
           {note && <p className="mt-1 font-semibold text-wood-500">{note}</p>}
 
-          <p className="mt-4 flex items-start gap-2 text-[17px] font-semibold text-wood-800">
+          <p className="mt-4 flex items-start gap-2 text-[17px] font-semibold text-wood-800 max-sm:justify-center">
             <PinIcon className="mt-0.5 shrink-0 text-grass-600" />
             {l.regionName} viloyati, {l.district}
           </p>
@@ -126,18 +126,16 @@ async function Detail({ params }: { params: Props['params'] }) {
           </p>
         </div>
 
-        <div className="mt-4 flex gap-3 rounded-2xl bg-sun-200/60 p-4 text-[15px] leading-snug text-wood-800">
-          <ShieldIcon className="mt-0.5 shrink-0 text-wood-600" />
-          <p>
-            Hayvonni ko&apos;rmasdan oldindan pul o&apos;tkazmang. Uchrashib, hayvonni o&apos;z ko&apos;zingiz bilan ko&apos;rib keyin
-            to&apos;lang.
-          </p>
-        </div>
+        <Link href="/xavfsiz-savdo" className="press mt-4 flex items-center gap-3 rounded-2xl bg-sun-200/60 px-4 py-3 font-bold text-wood-800">
+          <ShieldIcon className="shrink-0 text-wood-600" />
+          <span className="flex-1">Xavfsiz savdo</span>
+          <ArrowIcon width={16} height={16} />
+        </Link>
       </aside>
 
       {l.description && (
         <section className="lg:col-start-1">
-          <h2 className="font-display text-xl font-semibold text-wood-800">Tavsif</h2>
+          <h2 className="max-sm:text-center font-display text-xl font-semibold text-wood-800">Tavsif</h2>
           <p className="mt-2 text-lg leading-relaxed whitespace-pre-line text-wood-700">{l.description}</p>
         </section>
       )}

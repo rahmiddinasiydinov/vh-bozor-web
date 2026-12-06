@@ -51,17 +51,15 @@ export default function SafetyPage() {
   return (
     <>
       <PageHeader
-        kicker="Aldanmaslik uchun"
         title="Xavfsiz savdo"
-        lead="Moderator har bir e'lonni ko'rib chiqadi, lekin pul va hayvon sizning qo'lingizdan o'tadi. Shu oddiy qoidalar sizni ko'p muammodan saqlaydi."
       />
 
       <div className="mx-auto max-w-5xl px-4">
         <section className="mt-12">
-          <h2 className="font-display text-3xl font-semibold text-wood-800">Xaridor uchun</h2>
+          <h2 className="max-sm:text-center font-display text-3xl font-semibold text-wood-800">Xaridor uchun</h2>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {BUYER.map((t) => (
-              <li key={t.title} className="rounded-2xl border border-wood-100 bg-white p-6 shadow-card">
+              <li key={t.title} className="rounded-2xl border border-wood-100 bg-white p-6 shadow-card max-sm:flex max-sm:flex-col max-sm:items-center max-sm:text-center">
                 <span className="grid size-12 place-items-center rounded-xl bg-grass-50 text-2xl" aria-hidden>
                   {t.icon}
                 </span>
@@ -73,7 +71,7 @@ export default function SafetyPage() {
         </section>
 
         <section className="mt-16">
-          <h2 className="font-display text-3xl font-semibold text-wood-800">Sotuvchi uchun</h2>
+          <h2 className="max-sm:text-center font-display text-3xl font-semibold text-wood-800">Sotuvchi uchun</h2>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
             {SELLER.map((t) => (
               <li key={t.title} className="flex gap-4 rounded-2xl border border-wood-100 bg-white p-6 shadow-card">
@@ -90,9 +88,6 @@ export default function SafetyPage() {
         <section className="wood mt-16 rounded-3xl px-6 py-10 text-center shadow-sign sm:px-10">
           <p className="font-display text-2xl font-semibold text-white sm:text-3xl">
             Shubhali tuyulsa, <span className="text-sun-300">bitimdan voz keching</span>
-          </p>
-          <p className="mx-auto mt-3 max-w-xl text-wood-100/85">
-            Shoshiltirish, oldindan pul so&apos;rash va uchrashuvdan qochish — aldovning odatiy belgilari.
           </p>
           <Link href="/elonlar" className="press mt-6 inline-block rounded-xl bg-sun-400 px-6 py-3 font-bold text-wood-900 hover:bg-sun-300">
             E&apos;lonlarga qaytish

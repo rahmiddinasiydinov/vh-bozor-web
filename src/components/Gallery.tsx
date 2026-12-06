@@ -6,7 +6,7 @@ import type { MediaRef } from '@/lib/types';
 /** `url`: the file's own signed API path (the owner's page); otherwise the public media link. */
 type Item = MediaRef & { url?: string };
 const srcOf = (m: Item): string => (m.url ? `${API_URL}${m.url}` : mediaUrl(m.id));
-import { PlayIcon } from './icons';
+import { ImageIcon, PlayIcon, TelegramIcon } from './icons';
 
 /** Big view plus a strip of thumbnails. Videos play inline. */
 export function Gallery({
@@ -33,10 +33,14 @@ export function Gallery({
         {failed.has(current.id) ? (
           <div className="grid size-full place-items-center p-6 text-center text-white">
             <div>
-              <p className="font-semibold">Bu {current.type === 'video' ? 'video' : 'rasm'} saytda ko&apos;rsatilmaydi.</p>
+              {current.type === 'video' ? (
+                <PlayIcon width={44} height={44} className="mx-auto opacity-70" aria-hidden />
+              ) : (
+                <ImageIcon width={44} height={44} className="mx-auto opacity-70" aria-hidden />
+              )}
               {postUrl && (
-                <a href={postUrl} target="_blank" rel="noreferrer" className="mt-3 inline-block rounded-xl bg-white px-4 py-2 font-bold text-wood-800">
-                  Kanalda ko&apos;rish
+                <a href={postUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 font-bold text-wood-800">
+                  <TelegramIcon width={18} height={18} className="text-[#229ED9]" /> Kanalda ko&apos;rish
                 </a>
               )}
             </div>

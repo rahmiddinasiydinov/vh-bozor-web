@@ -5,7 +5,7 @@ import { InstagramIcon, TelegramIcon } from './icons';
 
 export function Footer() {
   return (
-    <footer className="wood mt-20 pb-[env(safe-area-inset-bottom)] text-wood-100">
+    <footer className="wood mt-20 hidden pb-[env(safe-area-inset-bottom)] text-wood-100 lg:block">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
@@ -15,10 +15,6 @@ export function Footer() {
               Vodiy Hayvon Bozor
             </p>
           </div>
-          <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-wood-100/80">
-            Andijon, Farg&apos;ona va Namangan chorvadorlari uchun e&apos;lonlar. Har bir e&apos;lonni moderator
-            tekshiradi, keyin kanal va saytda chiqadi.
-          </p>
         </div>
 
         <div>

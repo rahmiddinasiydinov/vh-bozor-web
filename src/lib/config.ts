@@ -9,6 +9,8 @@ export const BOT_USERNAME = process.env.NEXT_PUBLIC_BOT_USERNAME || 'vhb_elon_bo
 /** Without a bot username the channel is the next best place (its posts link the bot). */
 export const BOT_URL = BOT_USERNAME ? `https://t.me/${BOT_USERNAME}` : CHANNEL_URL;
 export const INSTAGRAM_URL = 'https://instagram.com/vodiy_hayvon_bozor';
+/** The team's Telegram account, for partnership and advertising. */
+export const ADMIN_URL = 'https://t.me/vhb_admin';
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 /** Local only: shows a "log in by user id" form, matching WEB_DEV_LOGIN=true on the backend. */
 export const DEV_LOGIN = process.env.NEXT_PUBLIC_DEV_LOGIN === 'true';

@@ -35,9 +35,7 @@ export function CoverMedia({
         <span className="flex flex-col items-center gap-1 text-5xl">
           {emoji}
           {media?.type === 'video' && (
-            <span className="flex items-center gap-1 text-xs font-bold text-wood-500">
-              <PlayIcon width={12} height={12} /> Video Telegramda
-            </span>
+            <PlayIcon width={22} height={22} className="text-wood-500" aria-label="Video" />
           )}
         </span>
       </div>
