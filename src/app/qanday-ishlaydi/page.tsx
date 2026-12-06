@@ -5,6 +5,7 @@ import { TelegramIcon } from '@/components/icons';
 import { BOT_URL, CHANNEL_URL } from '@/lib/config';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/qanday-ishlaydi' },
   title: 'Qanday ishlaydi',
   description: "Vodiy Hayvon Bozorda e'lon berish va hayvon sotib olish: qadamlar, moderatsiya va ko'p so'raladigan savollar.",
 };

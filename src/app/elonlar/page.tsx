@@ -4,11 +4,32 @@ import { Suspense } from 'react';
 import { Filters } from '@/components/Filters';
 import { CardsSkeleton, ListingCard } from '@/components/ListingCard';
 import { getListings, getMeta } from '@/lib/api';
+import { landingPath } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: "E'lonlar",
-  description: "Farg'ona vodiysida sotuvdagi buqa, sigir, qo'y, echki va boshqa hayvonlar. Viloyat, tuman va narx bo'yicha saralang.",
-};
+const DESCRIPTION =
+  "Farg'ona vodiysida sotuvdagi buqa, sigir, qo'y, echki va boshqa hayvonlar. Viloyat, tuman va narx bo'yicha saralang.";
+
+/**
+ * The filtered catalog is one page for search engines: only animal type and region make their
+ * own pages (the /elonlar/… landings, the canonical for those choices); any other filter or a
+ * search is kept out of the index so endless combinations don't compete with them.
+ */
+export async function generateMetadata({ searchParams }: PageProps<'/elonlar'>): Promise<Metadata> {
+  const raw = await searchParams;
+  const one = (k: string) => {
+    const v = raw[k];
+    return Array.isArray(v) ? v[0] : v;
+  };
+  const faceted = ['q', 'district', 'min', 'max', 'currency', 'sort', 'sold', 'page'].some((k) => one(k));
+  const canonical = landingPath(one('category'), one('region'));
+  return {
+    title: "E'lonlar",
+    description: DESCRIPTION,
+    alternates: { canonical },
+    // Type/region alone: the landing is canonical, no noindex (the two signals would contradict).
+    robots: faceted ? { index: false, follow: true } : undefined,
+  };
+}
 
 const KEYS = ['category', 'region', 'district', 'q', 'currency', 'min', 'max', 'sort', 'sold', 'page'] as const;
 
@@ -18,9 +39,8 @@ export default async function CatalogPage({ searchParams }: PageProps<'/elonlar'
   const meta = await getMeta();
   return (
     <div className="mx-auto max-w-6xl px-4 pt-8">
-      <Suspense fallback={title}>
-        <Filters meta={meta} title={title} />
-      </Suspense>
+      {/* No Suspense: the page renders per request anyway, and a fallback would put a second h1 in the HTML. */}
+      <Filters meta={meta} title={title} />
       <Suspense fallback={<CardsSkeleton />}>
         <Results searchParams={searchParams} />
       </Suspense>

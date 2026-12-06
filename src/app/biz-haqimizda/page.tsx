@@ -5,6 +5,7 @@ import { InstagramIcon, TelegramIcon } from '@/components/icons';
 import { BOT_URL, CHANNEL_URL, INSTAGRAM_URL } from '@/lib/config';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/biz-haqimizda' },
   title: 'Biz haqimizda',
   description:
     "Vodiy Hayvon Bozor — Andijon, Farg'ona va Namangan chorvadorlari uchun bepul e'lonlar: Telegram kanal, Instagram va vhb.uz sayti.",

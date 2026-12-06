@@ -3,6 +3,7 @@ import { getMeta } from '@/lib/api';
 import { ListingForm } from './ListingForm';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/elon-berish' },
   title: "E'lon berish",
   description: "Hayvoningizni sotish uchun bepul e'lon bering. Moderator tekshirgach, e'lon Telegram kanal va saytda chiqadi.",
 };

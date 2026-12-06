@@ -7,7 +7,7 @@ import { CoverMedia } from '@/components/CoverMedia';
 import { PinIcon, PlusIcon, TelegramIcon } from '@/components/icons';
 import { useAuth } from '@/lib/auth';
 import { BOT_URL } from '@/lib/config';
-import { formatDate, shortPrice } from '@/lib/format';
+import { shortPrice } from '@/lib/format';
 import type { Category, Me } from '@/lib/types';
 import { STATUS } from './status';
 
@@ -68,7 +68,7 @@ export function Cabinet({ categories }: { categories: Category[] }) {
           Hali e&apos;lon bermagansiz.
         </p>
       ) : (
-        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
           {listings.map((l) => (
             <OwnListing key={l.id} listing={l} category={categories.find((c) => c.slug === l.category)} />
           ))}
@@ -88,7 +88,7 @@ function OwnListing({ listing: l, category }: { listing: Me['listings'][number];
     <li>
       <Link
         href={`/kabinet/elon/${l.id}`}
-        className="lift group relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-2xl bg-wood-200 shadow-card focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-sun-400"
+        className="lift group relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-2xl bg-wood-200 shadow-card focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-sun-400"
       >
         <div className={`absolute inset-0 -z-10 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none ${l.hidden ? 'opacity-50' : ''}`}>
           <CoverMedia
@@ -98,7 +98,7 @@ function OwnListing({ listing: l, category }: { listing: Me['listings'][number];
             dim={l.status === 'sold'}
           />
         </div>
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-black/85 via-black/45 to-transparent" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-gradient-to-t from-black/90 via-black/55 to-transparent" aria-hidden />
         <div className="absolute inset-x-2.5 top-2.5 flex items-start gap-1.5">
           <span
             className="grid size-8 place-items-center rounded-lg bg-white/95 text-lg shadow-sm"
@@ -113,20 +113,18 @@ function OwnListing({ listing: l, category }: { listing: Me['listings'][number];
             <span className="ml-auto rounded-lg bg-black/65 px-2 py-1 text-[13px] font-bold text-white shadow-sm backdrop-blur-sm">{note}</span>
           )}
         </div>
-        <div className="flex flex-col p-3.5 text-white max-sm:items-center max-sm:text-center [text-shadow:0_1px_2px_rgb(0_0_0/0.35)]">
-          <p className="font-display text-xl leading-tight font-semibold">
+        {/* The same slots as the public card: price, text, place. */}
+        <div className="flex flex-col gap-1 p-3.5 text-white max-sm:text-center [text-shadow:0_1px_2px_rgb(0_0_0/0.35)]">
+          <p className="truncate font-display text-xl leading-tight font-semibold sm:text-2xl">
             <span className={l.status === 'sold' ? 'text-white/60 line-through' : 'text-sun-300'}>{shortPrice(l.price, l.currency)}</span>
           </p>
-          {facts.length > 0 && <p className="line-clamp-1 text-sm font-semibold">{facts.join(' · ')}</p>}
-          <div className="mt-1 flex items-center justify-between gap-2 text-[13px] text-white/80 max-sm:max-w-full max-sm:flex-col max-sm:gap-0.5">
-            <span className="flex min-w-0 items-center gap-1">
-              <PinIcon width={14} height={14} className="shrink-0" />
-              <span className="truncate">{l.district}</span>
+          <p className="line-clamp-2 h-[2lh] text-sm leading-snug text-white/85">{l.description || facts.join(' · ')}</p>
+          <p className="flex items-center gap-1 text-[13px] text-white/75 max-sm:justify-center">
+            <PinIcon width={14} height={14} className="shrink-0" />
+            <span className="truncate">
+              {l.district} · #{l.id}
             </span>
-            <span className="shrink-0">
-              #{l.id} · {formatDate(l.createdAt)}
-            </span>
-          </div>
+          </p>
         </div>
       </Link>
     </li>

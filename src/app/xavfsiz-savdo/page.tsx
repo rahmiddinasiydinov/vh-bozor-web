@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { PageHeader } from '@/components/PageHeader';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/xavfsiz-savdo' },
   title: 'Xavfsiz savdo',
   description: "Hayvon sotib olish va sotishda aldanmaslik uchun oddiy qoidalar: ko'rmasdan to'lamang, sog'lig'ini tekshiring, hujjatlarini so'rang.",
 };

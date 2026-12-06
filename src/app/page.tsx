@@ -1,11 +1,16 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { StepBadge } from '@/components/PageHeader';
 import { CardsSkeleton, ListingCard } from '@/components/ListingCard';
 import { ArrowIcon, InstagramIcon, PinIcon, ShieldIcon, TelegramIcon } from '@/components/icons';
+import { JsonLd } from '@/components/JsonLd';
 import { getListings, getMeta, getStats } from '@/lib/api';
+import { absolute, landingPath } from '@/lib/seo';
 import { BOT_URL, CHANNEL_URL, INSTAGRAM_URL } from '@/lib/config';
 import type { Region } from '@/lib/types';
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 export default async function Home({ searchParams }: PageProps<'/'>) {
   const [meta, params] = await Promise.all([getMeta(), searchParams]);
@@ -14,6 +19,32 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
 
   return (
     <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'WebSite',
+              name: 'Vodiy Hayvon Bozor',
+              alternateName: 'VHB',
+              url: absolute('/'),
+              inLanguage: 'uz',
+              potentialAction: {
+                '@type': 'SearchAction',
+                target: { '@type': 'EntryPoint', urlTemplate: `${absolute('/elonlar')}?q={search_term_string}` },
+                'query-input': 'required name=search_term_string',
+              },
+            },
+            {
+              '@type': 'Organization',
+              name: 'Vodiy Hayvon Bozor',
+              url: absolute('/'),
+              logo: absolute('/logo.jpg'),
+              sameAs: [CHANNEL_URL, INSTAGRAM_URL],
+            },
+          ],
+        }}
+      />
       {/* ---------- hero ---------- */}
       <section className="meadow relative overflow-hidden max-sm:sr-only">
         <Grass />
@@ -48,7 +79,7 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
       <section id="elonlar" className="mx-auto mt-8 max-w-6xl scroll-mt-20 px-4 sm:mt-14">
         <SectionTitle
           title={picked ? `${picked.emoji} ${picked.name}` : "Yangi e'lonlar"}
-          href={picked ? `/elonlar?category=${picked.slug}` : '/elonlar'}
+          href={picked ? landingPath(picked.slug) : '/elonlar'}
           more="Hammasi"
         />
         <Suspense key={picked?.slug ?? 'all'} fallback={<CardsSkeleton />}>

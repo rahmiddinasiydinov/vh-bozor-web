@@ -50,22 +50,19 @@ export function ListingCard({ listing: l, category }: { listing: Listing; catego
         </span>
       </div>
 
-      <div className="flex flex-col gap-1 p-3.5 text-white max-sm:items-center max-sm:text-center [text-shadow:0_1px_2px_rgb(0_0_0/0.35)]">
-        <p className="font-display text-xl leading-tight font-semibold sm:text-2xl">
+      {/* Same three slots on every card, each cut with "…" when too long: price, text, place. */}
+      <div className="flex flex-col gap-1 p-3.5 text-white max-sm:text-center [text-shadow:0_1px_2px_rgb(0_0_0/0.35)]">
+        <p className="truncate font-display text-xl leading-tight font-semibold sm:text-2xl">
           <span className={sold ? 'text-white/60 line-through' : 'text-sun-300'}>{shortPrice(l.price, l.currency)}</span>
-          {note && <span className="ml-1.5 align-middle font-sans text-xs font-semibold text-white/75">{note}</span>}
+          {note && <span className="ml-1.5 font-sans text-xs font-semibold text-white/75">{note}</span>}
         </p>
-        {facts.length > 0 && <p className="line-clamp-1 text-[15px] font-semibold">{facts.join(' · ')}</p>}
-        {l.description && <p className="line-clamp-2 text-sm leading-snug text-white/80">{l.description}</p>}
-        <div className="mt-1 flex items-center justify-between gap-2 text-[13px] text-white/75 max-sm:max-w-full max-sm:flex-col max-sm:gap-0.5">
-          <span className="flex min-w-0 items-center gap-1">
-            <PinIcon width={14} height={14} className="shrink-0" />
-            <span className="truncate">
-              {l.regionName}, {l.district}
-            </span>
+        <p className="line-clamp-2 h-[2lh] text-sm leading-snug text-white/85">{l.description || facts.join(' · ')}</p>
+        <p className="flex items-center gap-1 text-[13px] text-white/75 max-sm:justify-center">
+          <PinIcon width={14} height={14} className="shrink-0" />
+          <span className="truncate">
+            {l.district} · {formatDate(l.publishedAt)}
           </span>
-          <span className="shrink-0">{formatDate(l.publishedAt)}</span>
-        </div>
+        </p>
       </div>
     </Link>
   );

@@ -21,6 +21,10 @@ export const metadata: Metadata = {
   description:
     "Andijon, Farg'ona va Namangan bo'ylab buqa, sigir, qo'y, echki va boshqa hayvonlar e'lonlari. E'lon berish bepul.",
   openGraph: { siteName: 'Vodiy Hayvon Bozor', locale: 'uz_UZ', type: 'website', images: ['/logo.jpg'] },
+  twitter: { card: 'summary_large_image', images: ['/logo.jpg'] },
+  applicationName: 'Vodiy Hayvon Bozor',
+  appleWebApp: { title: 'VHB', capable: true, statusBarStyle: 'default' },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -45,7 +49,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           </Suspense>
           <Header />
           <main className="main flex-1">{children}</main>
-          <Footer />
+          <Suspense fallback={null}>
+            <Footer />
+          </Suspense>
           <TabBar />
         </AuthProvider>
       </body>

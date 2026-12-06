@@ -4,6 +4,7 @@ import { InstagramIcon, TelegramIcon } from '@/components/icons';
 import { ADMIN_URL, INSTAGRAM_URL } from '@/lib/config';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/hamkorlik' },
   title: 'Hamkorlik',
   description: "Vodiy Hayvon Bozor bilan hamkorlik: reklama, veterinarlar, yem va dori sotuvchilar, hayvon tashish.",
 };

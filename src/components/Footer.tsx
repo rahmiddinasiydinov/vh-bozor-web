@@ -1,12 +1,16 @@
 import Link from 'next/link';
+import { getMeta } from '@/lib/api';
 import { BOT_URL, CHANNEL_URL, INSTAGRAM_URL } from '@/lib/config';
+import { landingPath } from '@/lib/seo';
 import { NAV } from '@/lib/nav';
 import { InstagramIcon, TelegramIcon } from './icons';
 
-export function Footer() {
+/** Also the crawlable index of the animal and region landing pages. */
+export async function Footer() {
+  const meta = await getMeta();
   return (
     <footer className="wood mt-20 hidden pb-[env(safe-area-inset-bottom)] text-wood-100 lg:block">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -29,6 +33,26 @@ export function Footer() {
             ))}
             <li><Link className="hover:text-white" href="/elon-berish">E&apos;lon berish</Link></li>
             <li><Link className="hover:text-white" href="/kabinet">Mening e&apos;lonlarim</Link></li>
+          </ul>
+        </div>
+
+        <div>
+          <p className="font-display text-sm font-semibold tracking-wide text-sun-300 uppercase">Hayvonlar</p>
+          <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[15px]">
+            {meta.categories.map((c) => (
+              <li key={c.slug}>
+                <Link className="hover:text-white" href={landingPath(c.slug)}>
+                  {c.name}
+                </Link>
+              </li>
+            ))}
+            {meta.regions.map((r) => (
+              <li key={r.slug}>
+                <Link className="hover:text-white" href={landingPath(undefined, r.slug)}>
+                  {r.name}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
