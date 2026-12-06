@@ -45,3 +45,4 @@ Production values live in `.env.production` (committed; public, baked in at buil
 - Photos/videos are `<img>`/`<video>` straight from the API proxy (no next/image: Telegram already sizes them).
 - Login token is in localStorage and sent as `Authorization: Bearer`; the API is on another origin.
 - Colours come from the logo (`globals.css` `@theme`): grass green, wood brown, sun yellow, cream.
+# vh-bozor-web
