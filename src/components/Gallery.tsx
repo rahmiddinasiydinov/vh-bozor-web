@@ -1,7 +1,11 @@
 'use client';
 import { useState } from 'react';
-import { mediaUrl } from '@/lib/config';
+import { API_URL, mediaUrl } from '@/lib/config';
 import type { MediaRef } from '@/lib/types';
+
+/** `url`: the file's own signed API path (the owner's page); otherwise the public media link. */
+type Item = MediaRef & { url?: string };
+const srcOf = (m: Item): string => (m.url ? `${API_URL}${m.url}` : mediaUrl(m.id));
 import { PlayIcon } from './icons';
 
 /** Big view plus a strip of thumbnails. Videos play inline. */
@@ -11,7 +15,7 @@ export function Gallery({
   sold,
   postUrl,
 }: {
-  media: MediaRef[];
+  media: Item[];
   alt: string;
   sold: boolean;
   postUrl: string | null;
@@ -41,7 +45,7 @@ export function Gallery({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={current.id}
-            src={mediaUrl(current.id)}
+            src={srcOf(current)}
             alt={`${alt} — ${index + 1}-rasm`}
             onError={() => fail(current.id)}
             className={`size-full object-contain ${sold ? 'grayscale-[50%]' : ''}`}
@@ -49,7 +53,7 @@ export function Gallery({
         ) : (
           <video
             key={current.id}
-            src={mediaUrl(current.id)}
+            src={srcOf(current)}
             controls
             playsInline
             preload="metadata"
@@ -89,11 +93,11 @@ export function Gallery({
                 </span>
               ) : m.type === 'photo' ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={mediaUrl(m.id)} alt="" loading="lazy" onError={() => fail(m.id)} className="size-full object-cover" />
+                <img src={srcOf(m)} alt="" loading="lazy" onError={() => fail(m.id)} className="size-full object-cover" />
               ) : (
                 <>
                   <video
-                    src={`${mediaUrl(m.id)}#t=0.1`}
+                    src={`${srcOf(m)}#t=0.1`}
                     preload="metadata"
                     muted
                     onError={() => fail(m.id)}

@@ -5,7 +5,7 @@ import { InstagramIcon, TelegramIcon } from './icons';
 
 export function Footer() {
   return (
-    <footer className="wood mt-20 text-wood-100">
+    <footer className="wood mt-20 pb-[env(safe-area-inset-bottom)] text-wood-100">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">

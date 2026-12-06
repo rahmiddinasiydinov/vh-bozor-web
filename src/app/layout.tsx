@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from 'next';
+import { Suspense } from 'react';
 import { Fredoka, Nunito } from 'next/font/google';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
+import { TelegramMiniApp } from '@/components/TelegramMiniApp';
 import { AuthProvider } from '@/lib/auth';
 import { SITE_URL } from '@/lib/config';
 import './globals.css';
@@ -20,13 +22,26 @@ export const metadata: Metadata = {
   openGraph: { siteName: 'Vodiy Hayvon Bozor', locale: 'uz_UZ', type: 'website', images: ['/logo.jpg'] },
 };
 
-export const viewport: Viewport = { themeColor: '#2f8c2d' };
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  // Lets the page under the notch; the header pads itself back out with env(safe-area-inset-top).
+  viewportFit: 'cover',
+  // The Android keyboard shrinks the layout like iOS does, so bottom-pinned buttons stay above it.
+  interactiveWidget: 'resizes-content',
+  // The header's cream, so the status bar and the page top read as one surface. Light only: no dark theme.
+  themeColor: '#fffaf1',
+  colorScheme: 'light',
+};
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="uz" className={`${fredoka.variable} ${nunito.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <AuthProvider>
+          <Suspense fallback={null}>
+            <TelegramMiniApp />
+          </Suspense>
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />

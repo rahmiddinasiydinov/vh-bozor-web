@@ -45,7 +45,7 @@ export type Stats = {
   byRegion: Record<string, number>;
 };
 
-export type OwnStatus = 'pending' | 'approved' | 'rejected' | 'sold' | 'withdrawn';
+export type OwnStatus = 'pending' | 'approved' | 'rejected' | 'sold' | 'withdrawn' | 'deleted';
 
 export type Me = {
   user: {
@@ -71,6 +71,8 @@ export type Me = {
     editWaiting: boolean;
     /** Hidden from the website by the owner (approved or sold only); the channel post stays. */
     hidden: boolean;
+    /** The owner asked to delete it; a moderator has not answered yet. */
+    deleteRequested: boolean;
     createdAt: string;
     publishedAt: string | null;
     postUrl: string | null;
@@ -79,6 +81,18 @@ export type Me = {
     description: string;
     cover: MediaLink | null;
   }[];
+};
+
+/** GET /api/my/listings/:id: the owner's view of one listing, any status. */
+export type OwnListing = Omit<Listing, 'status' | 'media' | 'cover'> & {
+  status: OwnStatus;
+  media: (MediaRef & { url: string })[];
+  cover: (MediaRef & { url: string }) | null;
+  rejectReason: string | null;
+  editWaiting: boolean;
+  hidden: boolean;
+  deleteRequested: boolean;
+  createdAt: string;
 };
 
 export type ApiError = { error: string; message: string };

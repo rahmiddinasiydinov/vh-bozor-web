@@ -40,6 +40,49 @@
 
 html {
   -webkit-tap-highlight-color: transparent;
+  /* No font inflation in landscape. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* No pull-to-refresh or page bounce; inside Telegram a pull at the top would also close the Mini App. */
+  overscroll-behavior: none;
+}
+
+body {
+  overscroll-behavior: none;
+}
+
+/*
+ * iOS zooms into any field under 16px and never zooms back. Unlayered, so it beats the
+ * text-[15px] utilities on the filter fields; only on touch screens, desktop keeps its sizes.
+ */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Controls: fire on tap at once (no double-tap-zoom wait), and a long press doesn't select the label. */
+button,
+summary,
+[role='button'],
+[role='radio'],
+.press {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+a {
+  touch-action: manipulation;
+}
+
+/* Bottom-pinned bars clear the home indicator (needs viewport-fit=cover, set in layout.tsx). Phones only: from sm up they aren't pinned. */
+@media (width < 40rem) {
+  .safe-bottom {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 body {

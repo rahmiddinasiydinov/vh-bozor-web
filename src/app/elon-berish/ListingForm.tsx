@@ -6,7 +6,7 @@ import { TelegramLogin } from '@/components/TelegramLogin';
 import { apiFetch, RequestError, useAuth } from '@/lib/auth';
 import { API_URL, BOT_URL, CHANNEL_URL } from '@/lib/config';
 import { formatPhone, groupDigits } from '@/lib/format';
-import type { Currency, DetailField, Meta } from '@/lib/types';
+import type { Currency, DetailField, Meta, OwnListing } from '@/lib/types';
 
 // Same limits as the backend (src/listings/rules.ts there).
 const MAX_MEDIA = 10;
@@ -38,7 +38,10 @@ const DETAIL_LABELS: Record<DetailField, { label: string; placeholder: (c: strin
 
 type Upload = {
   key: string;
-  file: File;
+  /** A new file from this device; absent for a file the listing already has. */
+  file?: File;
+  /** A file the listing already has (editing), kept by its id. */
+  existingId?: number;
   type: 'photo' | 'video';
   preview: string;
   progress: number;
@@ -104,19 +107,36 @@ function NeedBot() {
   );
 }
 
-function Form({ meta, userPhone }: { meta: Meta; userPhone: string | null }) {
-  const [category, setCategory] = useState('');
-  const [region, setRegion] = useState('');
-  const [district, setDistrict] = useState('');
-  const [uploads, setUploads] = useState<Upload[]>([]);
-  const [quantity, setQuantity] = useState('');
-  const [pricePerItem, setPricePerItem] = useState(false);
-  const [currency, setCurrency] = useState<Currency>('UZS');
-  const [price, setPrice] = useState('');
-  const [details, setDetails] = useState<Partial<Record<DetailField, string>>>({});
-  const [description, setDescription] = useState('');
-  const [otherPhone, setOtherPhone] = useState(!userPhone);
-  const [phone, setPhone] = useState('');
+/** A file counts once it is uploaded or already belongs to the listing. */
+const ready = (u: Upload) => Boolean(u.token || u.existingId);
+
+/**
+ * The posting form; with `editing`, the same form prefilled for an own listing.
+ * A live listing's files are its channel album and can't change; a rejected one's can.
+ */
+export function Form({ meta, userPhone, editing }: { meta: Meta; userPhone: string | null; editing?: OwnListing }) {
+  const e0 = editing;
+  const live = e0?.status === 'approved';
+  const [category, setCategory] = useState(e0?.category ?? '');
+  const [region, setRegion] = useState(e0?.region ?? '');
+  const [district, setDistrict] = useState(e0?.district ?? '');
+  const [uploads, setUploads] = useState<Upload[]>(
+    () => e0?.media.map((m) => ({ key: `m${m.id}`, existingId: m.id, type: m.type, preview: `${API_URL}${m.url}`, progress: 1 })) ?? [],
+  );
+  const [quantity, setQuantity] = useState(e0?.quantity ? String(e0.quantity) : '');
+  const [pricePerItem, setPricePerItem] = useState(e0?.pricePerItem ?? false);
+  const [currency, setCurrency] = useState<Currency>(e0?.currency ?? 'UZS');
+  const [price, setPrice] = useState(e0 ? groupDigits(String(e0.price)) : '');
+  const [details, setDetails] = useState<Partial<Record<DetailField, string>>>(() => ({
+    breed: e0?.breed ?? undefined,
+    age: e0?.age ?? undefined,
+    weight: e0?.weight ?? undefined,
+    height: e0?.height ?? undefined,
+  }));
+  const [description, setDescription] = useState(e0?.description ?? '');
+  const ownPhone = Boolean(userPhone) && (!e0 || samePhone(e0.phone, userPhone!));
+  const [otherPhone, setOtherPhone] = useState(!ownPhone);
+  const [phone, setPhone] = useState(e0 && !ownPhone ? formatPhone(e0.phone) : '');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -125,14 +145,14 @@ function Form({ meta, userPhone }: { meta: Meta; userPhone: string | null }) {
   const cat = meta.categories.find((c) => c.slug === category);
   const reg = meta.regions.find((r) => r.slug === region);
   const qty = Number(quantity) || 0;
-  const uploading = uploads.some((u) => !u.token && !u.error);
+  const uploading = uploads.some((u) => !ready(u) && !u.error);
 
   // Object URLs for previews are released when the form goes away.
   const uploadsRef = useRef(uploads);
   useEffect(() => {
     uploadsRef.current = uploads;
   }, [uploads]);
-  useEffect(() => () => uploadsRef.current.forEach((u) => URL.revokeObjectURL(u.preview)), []);
+  useEffect(() => () => uploadsRef.current.forEach((u) => u.file && URL.revokeObjectURL(u.preview)), []);
 
   const patchUpload = (key: string, patch: Partial<Upload>) =>
     setUploads((list) => list.map((u) => (u.key === key ? { ...u, ...patch } : u)));
@@ -155,6 +175,7 @@ function Form({ meta, userPhone }: { meta: Meta; userPhone: string | null }) {
   };
 
   const send = async (u: Upload) => {
+    if (!u.file) return;
     patchUpload(u.key, { error: undefined, progress: 0 });
     try {
       const file = u.type === 'photo' ? await shrinkPhoto(u.file) : u.file;
@@ -169,7 +190,7 @@ function Form({ meta, userPhone }: { meta: Meta; userPhone: string | null }) {
   const remove = (key: string) =>
     setUploads((list) => {
       const u = list.find((x) => x.key === key);
-      if (u) URL.revokeObjectURL(u.preview);
+      if (u?.file) URL.revokeObjectURL(u.preview);
       return list.filter((x) => x.key !== key);
     });
 
@@ -178,7 +199,7 @@ function Form({ meta, userPhone }: { meta: Meta; userPhone: string | null }) {
     if (!cat) e.category = 'Hayvon turini tanlang.';
     if (!reg) e.region = 'Viloyatni tanlang.';
     else if (!district) e.district = 'Tuman yoki shaharni tanlang.';
-    if (!uploads.some((u) => u.token)) e.media = 'Kamida bitta rasm yuklang.';
+    if (!live && !uploads.some(ready)) e.media = 'Kamida bitta rasm yuklang.';
     if (quantity && (!Number.isInteger(qty) || qty < 1 || qty > 10_000)) e.quantity = "Soni 1 dan 10 000 gacha bo'lsin.";
     const p = Number(price.replace(/\D/g, ''));
     if (!p) e.price = 'Narxni yozing.';
@@ -202,7 +223,7 @@ function Form({ meta, userPhone }: { meta: Meta; userPhone: string | null }) {
     if (uploading) return setSubmitError('Fayllar yuklanib bo\'lishini kuting.');
     setSubmitting(true);
     try {
-      const res = await apiFetch<{ id: number }>('/api/listings', {
+      const res = await apiFetch<{ id: number }>(editing ? `/api/my/listings/${editing.id}/edit` : '/api/listings', {
         method: 'POST',
         body: JSON.stringify({
           category,
@@ -214,8 +235,9 @@ function Form({ meta, userPhone }: { meta: Meta; userPhone: string | null }) {
           price: price.replace(/\D/g, ''),
           currency,
           description: description.trim(),
-          phone: otherPhone ? phone : undefined,
-          media: uploads.filter((u) => u.token).map((u) => u.token),
+          // Editing sends the chosen number either way, so switching back to one's own number works.
+          phone: otherPhone ? phone : editing ? (userPhone ?? undefined) : undefined,
+          media: live ? undefined : uploads.filter(ready).map((u) => u.existingId ?? u.token),
         }),
       });
       setDone(res.id);
@@ -230,7 +252,7 @@ function Form({ meta, userPhone }: { meta: Meta; userPhone: string | null }) {
     }
   };
 
-  if (done) return <Done id={done} />;
+  if (done) return editing ? <EditDone id={done} live={live} /> : <Done id={done} />;
 
   return (
     <form onSubmit={submit} noValidate className="mt-8 space-y-6">
@@ -295,6 +317,25 @@ function Form({ meta, userPhone }: { meta: Meta; userPhone: string | null }) {
         </div>
       </Section>
 
+      {live ? (
+        <Section n={3} title="Rasm va video" hint="Rasmlar kanaldagi postning bir qismi, ularni o'zgartirib bo'lmaydi.">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+            {uploads.map((u, i) => (
+              <div key={u.key} className="relative aspect-square overflow-hidden rounded-2xl bg-wood-100">
+                {u.type === 'photo' ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={u.preview} alt={`${i + 1}-rasm`} className="size-full object-cover" />
+                ) : (
+                  <>
+                    <video src={`${u.preview}#t=0.1`} muted playsInline preload="metadata" className="size-full object-cover" />
+                    <PlayIcon className="absolute top-2 left-2 text-white drop-shadow" />
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        </Section>
+      ) : (
       <Section
         n={3}
         title="Rasm va video"
@@ -319,12 +360,12 @@ function Form({ meta, userPhone }: { meta: Meta; userPhone: string | null }) {
                   Asosiy
                 </span>
               )}
-              {!u.token && !u.error && (
+              {!ready(u) && !u.error && (
                 <div className="absolute inset-x-2 bottom-2 h-1.5 overflow-hidden rounded-full bg-white/60">
                   <div className="h-full rounded-full bg-grass-600 transition-[width]" style={{ width: `${Math.max(8, u.progress * 100)}%` }} />
                 </div>
               )}
-              {u.token && (
+              {ready(u) && (
                 <span className="absolute right-1.5 bottom-1.5 grid size-6 place-items-center rounded-full bg-grass-600 text-white">
                   <CheckIcon width={14} height={14} strokeWidth={3} />
                 </span>
@@ -367,6 +408,7 @@ function Form({ meta, userPhone }: { meta: Meta; userPhone: string | null }) {
           )}
         </div>
       </Section>
+      )}
 
       <Section n={4} title="Narx" error={errors.price ?? errors.quantity} field="price">
         <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
@@ -499,20 +541,54 @@ function Form({ meta, userPhone }: { meta: Meta; userPhone: string | null }) {
         )}
       </Section>
 
-      <div className="sticky bottom-0 -mx-4 border-t border-wood-100 bg-cream/95 px-4 py-4 backdrop-blur-md sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+      <div className="safe-bottom sticky bottom-0 -mx-4 border-t border-wood-100 bg-cream/95 px-4 pt-4 backdrop-blur-md sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
         {submitError && <p className="mb-3 rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-800">{submitError}</p>}
         <button
           type="submit"
           disabled={submitting}
           className="press w-full rounded-2xl bg-grass-600 py-4 font-display text-xl font-semibold text-white shadow-[0_3px_0_0_var(--color-grass-800)] hover:bg-grass-700 disabled:opacity-60"
         >
-          {submitting ? 'Yuborilmoqda…' : uploading ? 'Fayllar yuklanmoqda…' : 'Moderatorga yuborish'}
+          {submitting
+            ? 'Yuborilmoqda…'
+            : uploading
+              ? 'Fayllar yuklanmoqda…'
+              : live
+                ? 'Tahrirni moderatorga yuborish'
+                : editing
+                  ? 'Tuzatib qayta yuborish'
+                  : 'Moderatorga yuborish'}
         </button>
         <p className="mt-2 text-center text-sm text-wood-500">
-          Yuborish bilan e&apos;lon to&apos;g&apos;ri ekanini tasdiqlaysiz.
+          {live
+            ? "Kanaldagi post moderator tasdiqlagandan keyin o'zgaradi."
+            : "Yuborish bilan e'lon to'g'ri ekanini tasdiqlaysiz."}
         </p>
       </div>
     </form>
+  );
+}
+
+/** Same number, whatever the spacing or +998 prefix. */
+const samePhone = (a: string, b: string) => a.replace(/\D/g, '').slice(-9) === b.replace(/\D/g, '').slice(-9);
+
+function EditDone({ id, live }: { id: number; live: boolean }) {
+  return (
+    <div className="mt-8 rounded-3xl border border-wood-100 bg-white p-8 text-center shadow-card">
+      <p className="text-5xl" aria-hidden>
+        ✏️
+      </p>
+      <p className="mt-3 font-display text-2xl font-semibold text-wood-800">
+        {live ? 'Tahrir moderatorga yuborildi' : "E'lon qayta yuborildi"}
+      </p>
+      <p className="mx-auto mt-2 max-w-md text-wood-600">
+        {live
+          ? "Tasdiqlansa, saytdagi e'lon va kanaldagi post yangilanadi. Javob botga keladi."
+          : "Moderator ko'rib chiqadi; javob botga keladi."}
+      </p>
+      <Link href={`/kabinet/elon/${id}`} className="press mt-6 inline-block rounded-xl bg-grass-600 px-5 py-3 font-bold text-white hover:bg-grass-700">
+        E&apos;longa qaytish
+      </Link>
+    </div>
   );
 }
 

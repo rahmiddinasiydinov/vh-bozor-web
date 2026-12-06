@@ -12,16 +12,15 @@ export const metadata: Metadata = {
 
 const KEYS = ['category', 'region', 'district', 'q', 'currency', 'min', 'max', 'sort', 'sold', 'page'] as const;
 
+const title = <h1 className="shrink-0 font-display text-3xl font-semibold text-wood-800 sm:text-4xl">E&apos;lonlar</h1>;
+
 export default async function CatalogPage({ searchParams }: PageProps<'/elonlar'>) {
   const meta = await getMeta();
   return (
     <div className="mx-auto max-w-6xl px-4 pt-8">
-      <h1 className="font-display text-3xl font-semibold text-wood-800 sm:text-4xl">E&apos;lonlar</h1>
-      <div className="mt-5">
-        <Suspense fallback={<div className="h-28" />}>
-          <Filters meta={meta} />
-        </Suspense>
-      </div>
+      <Suspense fallback={title}>
+        <Filters meta={meta} title={title} />
+      </Suspense>
       <Suspense fallback={<CardsSkeleton />}>
         <Results searchParams={searchParams} />
       </Suspense>
