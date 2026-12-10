@@ -63,7 +63,7 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.jpg"
-              alt="Vodiy Hayvon Bozor logotipi: yog'och lavha ustida qo'zichoq"
+              alt="Vodiy Hayvon Bozor logotipi: yog'och lavha"
               width={512}
               height={512}
               className="relative aspect-square w-full rotate-2 rounded-[2rem] shadow-2xl ring-8 ring-white/20"
