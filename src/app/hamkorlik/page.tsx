@@ -37,7 +37,7 @@ export default function PartnershipPage() {
           <h2 className="text-[26px] leading-tight font-bold tracking-[-0.02em]">Bog&apos;lanish</h2>
           <div className="mt-5 flex flex-wrap gap-3">
             <a href={ADMIN_URL} target="_blank" rel="noreferrer" className={btnGreen}>
-              <TelegramIcon width={20} height={20} /> Telegram: @vhb_admin
+              <TelegramIcon width={20} height={20} /> Telegram: @compute_admin
             </a>
             <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className={btnGhost}>
               <InstagramIcon width={20} height={20} /> Instagram: @vodiy_hayvon_bozor

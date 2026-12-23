@@ -63,10 +63,13 @@ export function Catalog({ meta, stats, total, children }: { meta: Meta; stats: S
             {pending ? 'Yuklanmoqda…' : `${total} ta e'lon`}
           </p>
         </div>
-        <label className="flex items-center gap-2.5 text-muted max-md:hidden">
-          Tartib
-          <SortSelect value={sort} apply={apply} className="h-12! w-auto! px-3!" />
-        </label>
+        <div className="flex items-center gap-x-5 max-md:hidden">
+          <SearchBox get={get} apply={apply} className="w-[220px] lg:w-[300px]" />
+          <label className="flex items-center gap-2.5 text-muted">
+            Tartib
+            <SortSelect value={sort} apply={apply} className="h-12! w-auto! px-3!" />
+          </label>
+        </div>
       </div>
 
       {/* phones: pinned while the list scrolls */}
@@ -185,7 +188,25 @@ function SortSelect({ value, apply, className }: { value: string; apply: Apply; 
   );
 }
 
-/** Search, region, district, price, sold: a column on computers and in the sheet, one wrapping bar on tablets. */
+/** Search by words; Enter applies it. From tablets up it sits in the title row, on phones in the filter sheet. */
+function SearchBox({ get, apply, className }: { get: (k: string) => string; apply: Apply; className: string }) {
+  return (
+    <form
+      key={get('q')}
+      role="search"
+      className={`relative ${className}`}
+      onSubmit={(e) => {
+        e.preventDefault();
+        apply({ q: String(new FormData(e.currentTarget).get('q') ?? '').trim() || null });
+      }}
+    >
+      <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" width={18} height={18} />
+      <input type="search" name="q" defaultValue={get('q')} aria-label="Qidirish" placeholder="Qidirish" enterKeyHint="search" className={`${field} h-12! px-3! pl-10!`} />
+    </form>
+  );
+}
+
+/** Region, district, price, sold (and search, in the sheet): a column on computers and in the sheet, one wrapping bar on tablets. */
 function Controls({ meta, stats, get, apply, inSheet }: { meta: Meta; stats: Stats; get: (k: string) => string; apply: Apply; inSheet?: boolean }) {
   const region = meta.regions.find((r) => r.slug === get('region'));
   const regions = [{ slug: '', name: 'Butun vodiy', n: stats.forSale }, ...meta.regions.map((r) => ({ slug: r.slug, name: r.name, n: stats.byRegion[r.slug] ?? 0 }))];
@@ -194,18 +215,7 @@ function Controls({ meta, stats, get, apply, inSheet }: { meta: Meta; stats: Sta
 
   return (
     <div className={column}>
-      <form
-        key={get('q')}
-        role="search"
-        className={`relative ${inSheet ? 'mt-2' : 'w-[240px] lg:w-full'}`}
-        onSubmit={(e) => {
-          e.preventDefault();
-          apply({ q: String(new FormData(e.currentTarget).get('q') ?? '').trim() || null });
-        }}
-      >
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" width={18} height={18} />
-        <input type="search" name="q" defaultValue={get('q')} aria-label="Qidirish" placeholder="Qidirish" enterKeyHint="search" className={`${field} ${small} pl-10!`} />
-      </form>
+      {inSheet && <SearchBox get={get} apply={apply} className="mt-2" />}
 
       <fieldset className={inSheet ? 'mt-4' : ''}>
         <legend className="pb-1.5 font-bold">Viloyat</legend>
