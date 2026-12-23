@@ -2,23 +2,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { API_URL, mediaUrl } from '@/lib/config';
 import type { MediaLink, MediaRef } from '@/lib/types';
-import { PlayIcon } from './icons';
+import { ImageIcon, PlayIcon } from './icons';
 
 /**
- * A card's cover. Some files can't be shown on the site (Telegram lets bots download only up to
- * 20 MB, so big videos sent in the bot fail); then the animal's emoji stands in.
+ * A listing's cover. Some files can't be shown on the site (Telegram lets bots download only up to
+ * 20 MB, so big videos sent in the bot fail); then a plain placeholder stands in.
  */
-export function CoverMedia({
-  media,
-  alt,
-  emoji,
-  dim,
-}: {
-  media: MediaRef | MediaLink | null;
-  alt: string;
-  emoji: string;
-  dim?: boolean;
-}) {
+export function CoverMedia({ media, alt, dim }: { media: MediaRef | MediaLink | null; alt: string; dim?: boolean }) {
   const [failed, setFailed] = useState(false);
   const img = useRef<HTMLImageElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -31,14 +21,9 @@ export function CoverMedia({
 
   if (!media || failed) {
     return (
-      <div className="grid size-full place-items-center bg-wood-100 pb-[35%]">
-        <span className="flex flex-col items-center gap-1 text-5xl">
-          {emoji}
-          {media?.type === 'video' && (
-            <PlayIcon width={22} height={22} className="text-wood-500" aria-label="Video" />
-          )}
-        </span>
-      </div>
+      <span className="grid size-full place-items-center bg-wood-100 text-wood-400" role="img" aria-label={alt}>
+        {media?.type === 'video' ? <PlayIcon width={30} height={30} /> : <ImageIcon width={30} height={30} />}
+      </span>
     );
   }
   const src = 'url' in media ? `${API_URL}${media.url}` : mediaUrl(media.id);
@@ -63,8 +48,9 @@ export function CoverMedia({
       preload="metadata"
       muted
       playsInline
+      aria-label={alt}
       onError={() => setFailed(true)}
-      className="size-full object-cover"
+      className={`size-full object-cover ${dim ? 'grayscale-[60%]' : ''}`}
     />
   );
 }

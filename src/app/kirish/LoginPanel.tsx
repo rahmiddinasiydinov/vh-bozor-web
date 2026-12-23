@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TelegramLogin } from '@/components/TelegramLogin';
@@ -36,17 +37,23 @@ export function LoginPanel() {
   }, [me, next, router]);
 
   return (
-    <div className="rounded-3xl border border-wood-100 bg-white p-8 text-center shadow-card">
+    <div className="flex flex-col items-center text-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.jpg" alt="" width={88} height={88} className="mx-auto size-22 rounded-2xl shadow-sm" />
-      <h1 className="max-sm:text-center mt-5 font-display text-3xl font-semibold text-wood-800">Kirish</h1>
+      <img src="/logo-sign.jpg" alt="Vodiy Hayvon Bozor" width={500} height={272} className="h-auto w-[280px]" />
+      <h1 className="mt-8 text-[28px] leading-tight font-bold tracking-[-0.02em]">Telegram orqali kiring</h1>
+      <p className="mt-2.5 max-w-[28ch] text-[17px] text-muted">Parol kerak emas. Botda tasdiqlaysiz va shu yerga qaytasiz.</p>
       {code && !linkError && (
-        <p className="mt-6 font-semibold text-wood-600" role="status">Kirilmoqda…</p>
+        <p className="mt-6 font-semibold" role="status">
+          Kirilmoqda…
+        </p>
       )}
-      {linkError && <p className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{linkError}</p>}
-      <div className="mt-6">
+      {linkError && <p className="mt-6 rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-800">{linkError}</p>}
+      <div className="mt-7 w-full">
         <TelegramLogin onDone={done} />
       </div>
+      <Link href="/" className="mt-2 flex min-h-12 items-center text-ink underline">
+        Kirmasdan ko&apos;rish
+      </Link>
     </div>
   );
 }

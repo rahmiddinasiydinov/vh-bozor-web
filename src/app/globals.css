@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Colours taken from the VHB logo: meadow green, wooden sign, sunny yellow, the lamb's cream. */
+/* Colours taken from the VHB logo: meadow green, wooden sign, sunny yellow. The page is the logo's own background. */
 @theme {
   --color-grass-50: #f0f8ea;
   --color-grass-100: #dcf0cf;
@@ -27,15 +27,20 @@
   --color-sun-400: #ffcb21;
   --color-sun-500: #f2b705;
 
-  --color-cream: #fffaf1;
+  --color-cream: #fcfcf4;
   --color-bow: #f3a3bd;
-  --color-ink: #2a1b0f;
+  --color-ink: #34200f;
+  /* Secondary text, hairlines, the footer's dark wood. */
+  --color-muted: #7a4a22;
+  --color-line: #e9dcc8;
+  --color-deep: #2a1b0f;
 
-  --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
-  --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  /* One typeface for everything. */
+  --font-display: var(--font-geologica), 'Segoe UI', Arial, sans-serif;
+  --font-sans: var(--font-geologica), 'Segoe UI', Arial, sans-serif;
 
   --shadow-sign: 0 2px 0 0 var(--color-wood-800), 0 10px 24px -10px rgb(52 32 15 / 0.45);
-  --shadow-card: 0 1px 2px rgb(52 32 15 / 0.06), 0 8px 24px -12px rgb(52 32 15 / 0.22);
+  --shadow-card: 0 1px 2px rgb(52 32 15 / 0.05), 0 14px 36px -16px rgb(52 32 15 / 0.22);
 }
 
 html {
@@ -78,10 +83,19 @@ a {
   touch-action: manipulation;
 }
 
-/* Room under the content for the floating tab bar (phones and tablets; hidden from lg). */
-@media (width < 64rem) {
-  body:has(.tabbar) .main {
-    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+/*
+ * Phones (under md) get the bottom tab bar. App-like screens (marked data-app) end at the bar and
+ * hide the footer; the other pages keep the footer and it makes the room itself.
+ */
+@media (width < 48rem) {
+  .main:has([data-app]) {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  .main:has([data-app]) ~ footer {
+    display: none;
+  }
+  footer {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -113,6 +127,20 @@ body {
   background: var(--color-cream);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  line-height: 1.45;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-grass-700);
+  outline-offset: 3px;
+}
+
+/* Chip rows and tab strips scroll sideways without a scrollbar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Wood grain for sign-like surfaces: soft stripes, no image. */
@@ -156,5 +184,12 @@ body {
   .lift:hover,
   .press:active {
     transform: none;
+  }
+}
+
+/* The posting steps on a phone end in their own "Davom etish" bar, so the tab bar steps aside. */
+@media (width < 48rem) {
+  body:has([data-steps]) .tabbar {
+    display: none;
   }
 }

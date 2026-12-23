@@ -1,3 +1,4 @@
+import { btnGhost, btnGreen } from '@/components/ui';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/PageHeader';
 import { InstagramIcon, TelegramIcon } from '@/components/icons';
@@ -11,10 +12,10 @@ export const metadata: Metadata = {
 
 /** Partnership kinds confirmed by the VHB team; add here only what they confirm. */
 const TYPES = [
-  { icon: '📣', title: 'Reklama' },
-  { icon: '🩺', title: 'Veterinarlar' },
-  { icon: '🌾', title: 'Yem va dori sotuvchilar' },
-  { icon: '🚚', title: 'Hayvon tashish' },
+  { title: 'Reklama' },
+  { title: 'Veterinarlar' },
+  { title: 'Yem va dori sotuvchilar' },
+  { title: 'Hayvon tashish' },
 ];
 
 export default function PartnershipPage() {
@@ -22,47 +23,24 @@ export default function PartnershipPage() {
     <>
       <PageHeader title="Hamkorlik" />
 
-      <div className="mx-auto max-w-4xl px-4">
-        <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+      <div className="mx-auto max-w-4xl px-4 md:px-6">
+        <p className="mt-3 text-lg text-muted">Kimlar bilan ishlaymiz:</p>
+        <ul className="mt-4 border-b border-line">
           {TYPES.map((t) => (
-            <li
-              key={t.title}
-              className="flex flex-col items-center gap-3 rounded-3xl border border-wood-100 bg-white px-3 py-6 text-center shadow-card"
-            >
-              <span className="grid size-16 place-items-center rounded-2xl bg-grass-50 text-4xl" aria-hidden>
-                {t.icon}
-              </span>
-              <span className="font-display text-lg leading-tight font-semibold text-wood-800">{t.title}</span>
+            <li key={t.title} className="border-t border-line py-4 text-xl font-semibold">
+              {t.title}
             </li>
           ))}
         </ul>
 
         <section className="mt-12">
-          <h2 className="font-display text-3xl font-semibold text-wood-800 max-sm:text-center">Bog&apos;lanish</h2>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <a
-              href={ADMIN_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="press flex items-center gap-4 rounded-2xl bg-[#229ED9] p-5 text-white shadow-card"
-            >
-              <TelegramIcon width={28} height={28} />
-              <span className="flex-1">
-                <span className="block text-lg font-bold">Telegram</span>
-                <span className="block font-semibold text-white/85">@vhb_admin</span>
-              </span>
+          <h2 className="text-[26px] leading-tight font-bold tracking-[-0.02em]">Bog&apos;lanish</h2>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a href={ADMIN_URL} target="_blank" rel="noreferrer" className={btnGreen}>
+              <TelegramIcon width={20} height={20} /> Telegram: @vhb_admin
             </a>
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="press flex items-center gap-4 rounded-2xl bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af] p-5 text-white shadow-card"
-            >
-              <InstagramIcon width={28} height={28} />
-              <span className="flex-1">
-                <span className="block text-lg font-bold">Instagram</span>
-                <span className="block font-semibold text-white/85">@vodiy_hayvon_bozor</span>
-              </span>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className={btnGhost}>
+              <InstagramIcon width={20} height={20} /> Instagram: @vodiy_hayvon_bozor
             </a>
           </div>
         </section>

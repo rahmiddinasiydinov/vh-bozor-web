@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { RequestError } from '@/lib/auth';
 import { CHANNEL_URL } from '@/lib/config';
 import { TelegramIcon } from './icons';
+import { btnGhost, btnGreen } from './ui';
 
 /**
  * Posting needs a channel subscription. The listing is already kept (a draft, or the form still
@@ -49,18 +50,16 @@ export function SubscribeGate({ onCheck }: { onCheck: () => Promise<void> }) {
   }, []);
 
   return (
-    <div className="mt-8 rounded-3xl border border-sun-400 bg-sun-200/50 p-8 text-center" role="alert">
-      <span className="mx-auto grid size-16 place-items-center rounded-full bg-[#229ED9] text-white">
-        <TelegramIcon width={34} height={34} />
-      </span>
-      <h2 className="mt-5 font-display text-2xl font-semibold text-wood-800">Kanalga obuna bo&apos;ling</h2>
+    <div className="mt-8 rounded-[20px] bg-sun-200 p-6 text-center md:p-8" role="alert">
+      <h2 className="text-2xl font-bold">Kanalga obuna bo&apos;ling</h2>
+      <p className="mt-2">E&apos;loningiz saqlandi. Obuna bo&apos;lgach tekshiruvga ketadi.</p>
       <div className="mx-auto mt-6 grid max-w-xs gap-2">
         <a
           href={CHANNEL_URL}
           target="_blank"
           rel="noreferrer"
           onClick={() => (left.current = true)}
-          className="press flex items-center justify-center gap-2 rounded-xl bg-[#229ED9] px-5 py-3.5 text-lg font-bold text-white"
+          className={btnGreen}
         >
           <TelegramIcon width={20} height={20} /> Obuna bo&apos;lish
         </a>
@@ -68,12 +67,12 @@ export function SubscribeGate({ onCheck }: { onCheck: () => Promise<void> }) {
           type="button"
           disabled={busy}
           onClick={() => void check()}
-          className="press rounded-xl bg-grass-600 px-5 py-3.5 text-lg font-bold text-white disabled:opacity-60"
+          className={btnGhost}
         >
-          {busy ? '…' : '↻ Tekshirish'}
+          {busy ? '…' : 'Tekshirish'}
         </button>
       </div>
-      {error && <p className="mt-4 font-semibold text-red-700">{error}</p>}
+      {error && <p className="mt-4 font-semibold text-red-800">{error}</p>}
     </div>
   );
 }

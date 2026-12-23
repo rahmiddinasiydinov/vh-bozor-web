@@ -18,18 +18,22 @@ const STATIC: { path: string; priority: number; changeFrequency: MetadataRoute.S
 ];
 
 /** Every public listing, sold ones too (their pages stay up), page by page. */
-async function allListings() {
+async function allListings(sections: string[]) {
   const all: Listing[] = [];
-  for (let page = 1; page <= 200; page++) {
-    const res = await getListings(`sold=1&limit=48&page=${page}`);
-    all.push(...res.items);
-    if (page >= res.pages) break;
+  // The API lists one goods type at a time.
+  for (const section of sections) {
+    for (let page = 1; page <= 200; page++) {
+      const res = await getListings(`section=${section}&sold=1&limit=48&page=${page}`);
+      all.push(...res.items);
+      if (page >= res.pages) break;
+    }
   }
   return all;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [meta, listings] = await Promise.all([getMeta(), allListings()]);
+  const meta = await getMeta();
+  const listings = await allListings(meta.sections.map((s) => s.slug));
   const newest = (ls: Listing[]) => {
     const t = Math.max(...ls.map((l) => Date.parse(l.soldAt ?? l.publishedAt ?? '') || 0));
     return t > 0 ? new Date(t) : undefined;
@@ -41,9 +45,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const addLanding = (ls: Listing[], category?: string, region?: string) => {
     if (ls.length) landings.push({ url: absolute(landingPath(category, region)), lastModified: newest(ls), changeFrequency: 'daily', priority: 0.8 });
   };
-  for (const c of meta.categories) addLanding(forSale.filter((l) => l.category === c.slug), c.slug);
+  for (const c of meta.all) addLanding(forSale.filter((l) => l.category === c.slug), c.slug);
   for (const r of meta.regions) addLanding(forSale.filter((l) => l.region === r.slug), undefined, r.slug);
-  for (const c of meta.categories) {
+  for (const c of meta.all) {
     for (const r of meta.regions) addLanding(forSale.filter((l) => l.category === c.slug && l.region === r.slug), c.slug, r.slug);
   }
 

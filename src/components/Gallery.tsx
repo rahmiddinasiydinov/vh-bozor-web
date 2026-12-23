@@ -29,7 +29,7 @@ export function Gallery({
 
   return (
     <div>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-wood-900 shadow-card">
+      <div className="relative aspect-[4/3] overflow-hidden bg-deep max-md:-mx-4 md:rounded-[20px]">
         {failed.has(current.id) ? (
           <div className="grid size-full place-items-center p-6 text-center text-white">
             <div>
@@ -39,8 +39,8 @@ export function Gallery({
                 <ImageIcon width={44} height={44} className="mx-auto opacity-70" aria-hidden />
               )}
               {postUrl && (
-                <a href={postUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 font-bold text-wood-800">
-                  <TelegramIcon width={18} height={18} className="text-[#229ED9]" /> Kanalda ko&apos;rish
+                <a href={postUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-4 font-semibold text-ink">
+                  <TelegramIcon width={18} height={18} /> Kanalda ko&apos;rish
                 </a>
               )}
             </div>
@@ -66,19 +66,17 @@ export function Gallery({
           />
         )}
         {sold && (
-          <span className="absolute top-4 left-4 rotate-[-4deg] rounded-xl bg-red-600 px-4 py-2 font-display text-2xl font-bold text-white shadow-lg">
-            SOTILDI
-          </span>
+          <span className="absolute bottom-3 left-3 rounded-lg bg-white px-2.5 py-1 text-sm font-semibold text-ink">Sotildi</span>
         )}
         {media.length > 1 && (
-          <span className="absolute right-3 bottom-3 rounded-lg bg-black/55 px-2 py-1 text-sm font-semibold text-white">
+          <span className="absolute right-3 bottom-3 rounded-lg bg-white px-2.5 py-1 text-sm font-semibold text-ink">
             {index + 1} / {media.length}
           </span>
         )}
       </div>
 
       {media.length > 1 && (
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Rasmlar">
+        <div className="no-scrollbar mt-3 flex gap-2.5 overflow-x-auto p-1" role="tablist" aria-label="Rasmlar">
           {media.map((m, i) => (
             <button
               key={m.id}
@@ -87,8 +85,8 @@ export function Gallery({
               aria-selected={i === index}
               aria-label={`${i + 1}-${m.type === 'video' ? 'video' : 'rasm'}`}
               onClick={() => setIndex(i)}
-              className={`press relative size-18 shrink-0 overflow-hidden rounded-xl bg-wood-100 ring-offset-2 ring-offset-cream ${
-                i === index ? 'ring-3 ring-grass-600' : 'opacity-75 hover:opacity-100'
+              className={`press relative h-[62px] w-20 shrink-0 overflow-hidden rounded-lg bg-wood-100 ring-offset-2 ring-offset-cream md:h-[72px] md:w-24 ${
+                i === index ? 'ring-3 ring-grass-700' : ''
               }`}
             >
               {failed.has(m.id) ? (
@@ -107,8 +105,8 @@ export function Gallery({
                     onError={() => fail(m.id)}
                     className="size-full object-cover"
                   />
-                  <span className="absolute inset-0 grid place-items-center bg-black/30 text-white">
-                    <PlayIcon />
+                  <span className="absolute bottom-1 left-1 grid size-6 place-items-center rounded-full bg-white text-ink">
+                    <PlayIcon width={12} height={12} />
                   </span>
                 </>
               )}

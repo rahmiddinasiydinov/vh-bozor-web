@@ -4,6 +4,7 @@ import { apiFetch, RequestError, useAuth } from '@/lib/auth';
 import { DEV_LOGIN } from '@/lib/config';
 import type { Me } from '@/lib/types';
 import { TelegramIcon } from './icons';
+import { btnGhost, btnGreen } from './ui';
 
 type Start = { code: string; url: string; expiresIn: number };
 type Poll = { status: 'pending' } | (Me & { token: string });
@@ -88,21 +89,22 @@ export function TelegramLogin({ onDone }: { onDone?: () => void }) {
           setError(null);
           setWaiting(true);
         }}
-        className="press flex w-full max-w-xs items-center justify-center gap-2.5 rounded-xl bg-[#229ED9] px-5 py-3.5 text-lg font-bold text-white shadow-md hover:bg-[#1c8dc4] aria-disabled:cursor-wait aria-disabled:opacity-60"
+        className={`${btnGreen} min-h-[60px]! w-full max-w-sm text-lg aria-disabled:cursor-wait aria-disabled:opacity-60`}
       >
-        <TelegramIcon width={22} height={22} /> Telegram orqali kirish
+        <TelegramIcon width={20} height={20} /> Telegramni ochish
       </a>
 
       {waiting && (
         <div className="flex items-center gap-3" role="status" aria-label="Telegramda tasdiqlash kutilmoqda">
-          <span className="size-3 animate-ping rounded-full bg-[#229ED9]" aria-hidden />
-          <a href={start?.url} target="_blank" rel="noreferrer" className="press rounded-xl border border-wood-200 bg-white px-4 py-2 font-bold text-wood-700">
-            ↻ Qayta ochish
+          <span className="size-3 animate-ping rounded-full bg-grass-700 motion-reduce:animate-none" aria-hidden />
+          <span className="text-muted">Tasdiqlash kutilmoqda</span>
+          <a href={start?.url} target="_blank" rel="noreferrer" className={`${btnGhost} min-h-11! px-4!`}>
+            Qayta ochish
           </a>
         </div>
       )}
 
-      {error && <p className="rounded-xl bg-red-50 px-4 py-2 text-sm font-semibold text-red-700">{error}</p>}
+      {error && <p className="rounded-xl bg-red-50 px-4 py-2 font-semibold text-red-800">{error}</p>}
       {DEV_LOGIN && <DevLogin onDone={onDone} />}
     </div>
   );

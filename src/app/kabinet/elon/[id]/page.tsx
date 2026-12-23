@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BackIcon } from '@/components/icons';
+import { wrap } from '@/components/ui';
 import { getMeta } from '@/lib/api';
 import { OwnListingView } from './OwnListingView';
 
@@ -9,11 +9,14 @@ export const metadata: Metadata = { title: "Mening e'lonim", robots: { index: fa
 export default async function OwnListingPage({ params }: PageProps<'/kabinet/elon/[id]'>) {
   const [{ id }, meta] = await Promise.all([params, getMeta()]);
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-6">
-      <Link href="/kabinet" className="inline-flex items-center gap-1.5 rounded-lg py-1 font-bold text-wood-600 hover:text-wood-800">
-        <BackIcon width={18} height={18} /> Mening e&apos;lonlarim
+    <div className={`${wrap} pt-2 md:pt-4`} data-app>
+      <Link href="/kabinet" className="inline-flex min-h-11 items-center gap-1.5 text-ink">
+        <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="m15 5-7 7 7 7" />
+        </svg>
+        Mening e&apos;lonlarim
       </Link>
-      <OwnListingView id={id} categories={meta.categories} />
+      <OwnListingView id={id} categories={meta.all} />
     </div>
   );
 }

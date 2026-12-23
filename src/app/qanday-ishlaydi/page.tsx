@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { btnGhost, btnGreen, btnSun } from '@/components/ui';
 import { PageHeader, StepBadge } from '@/components/PageHeader';
 import { TelegramIcon } from '@/components/icons';
 import { BOT_URL, CHANNEL_URL } from '@/lib/config';
@@ -67,82 +68,68 @@ const FAQ = [
 export default function HowItWorksPage() {
   return (
     <>
-      <PageHeader
-        title="Qanday ishlaydi"
-      />
+      <PageHeader title="Qanday ishlaydi" />
 
-      <div className="mx-auto max-w-4xl px-4">
-        <section className="mt-12">
-          <h2 className="max-sm:text-center font-display text-3xl font-semibold text-wood-800">Sotuvchi uchun</h2>
-          <ol className="mt-6 space-y-4">
-            {SELLER.map((s, i) => (
-              <li key={s.title} className="flex gap-4 rounded-2xl border border-wood-100 bg-white p-5 shadow-card max-sm:flex-col max-sm:items-center max-sm:text-center sm:p-6">
-                <StepBadge n={i + 1} />
-                <div>
-                  <h3 className="font-display text-xl font-semibold text-wood-800">{s.title}</h3>
-                  <p className="mt-1.5 leading-relaxed text-wood-600">{s.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-6 flex flex-wrap gap-2 max-sm:justify-center">
-            <Link href="/elon-berish" className="press rounded-xl bg-sun-400 px-5 py-3 font-bold text-wood-900 hover:bg-sun-300">
+      <div className="mx-auto max-w-4xl px-4 md:px-6">
+        <section className="mt-8">
+          <h2 className="text-[26px] leading-tight font-bold tracking-[-0.02em]">Sotuvchi uchun</h2>
+          <Steps items={SELLER} />
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/elon-berish" className={btnSun}>
               Saytda e&apos;lon berish
             </Link>
-            <a
-              href={BOT_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="press inline-flex items-center gap-2 rounded-xl border border-wood-200 bg-white px-5 py-3 font-bold text-wood-700 hover:bg-wood-50"
-            >
-              <TelegramIcon width={18} height={18} className="text-[#229ED9]" /> Botda e&apos;lon berish
+            <a href={BOT_URL} target="_blank" rel="noreferrer" className={btnGhost}>
+              <TelegramIcon width={18} height={18} /> Botda e&apos;lon berish
             </a>
           </div>
         </section>
 
-        <section className="mt-16">
-          <h2 className="max-sm:text-center font-display text-3xl font-semibold text-wood-800">Xaridor uchun</h2>
-          <ol className="mt-6 grid gap-4 md:grid-cols-3">
-            {BUYER.map((s, i) => (
-              <li key={s.title} className="rounded-2xl border border-wood-100 bg-white p-5 shadow-card max-sm:flex max-sm:flex-col max-sm:items-center max-sm:text-center sm:p-6">
-                <StepBadge n={i + 1} />
-                <h3 className="mt-4 font-display text-xl font-semibold text-wood-800">{s.title}</h3>
-                <p className="mt-1.5 leading-relaxed text-wood-600">{s.text}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-6 flex flex-wrap gap-2 max-sm:justify-center">
-            <Link href="/elonlar" className="press rounded-xl bg-grass-600 px-5 py-3 font-bold text-white hover:bg-grass-700">
+        <section className="mt-14">
+          <h2 className="text-[26px] leading-tight font-bold tracking-[-0.02em]">Xaridor uchun</h2>
+          <Steps items={BUYER} />
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/elonlar" className={btnGreen}>
               E&apos;lonlarni ko&apos;rish
             </Link>
-            <a
-              href={CHANNEL_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="press inline-flex items-center gap-2 rounded-xl border border-wood-200 bg-white px-5 py-3 font-bold text-wood-700 hover:bg-wood-50"
-            >
-              <TelegramIcon width={18} height={18} className="text-[#229ED9]" /> Kanalga obuna
+            <a href={CHANNEL_URL} target="_blank" rel="noreferrer" className={btnGhost}>
+              <TelegramIcon width={18} height={18} /> Kanalga obuna
             </a>
           </div>
         </section>
 
-        <section className="mt-16" id="savollar">
-          <h2 className="max-sm:text-center font-display text-3xl font-semibold text-wood-800">Ko&apos;p so&apos;raladigan savollar</h2>
-          <div className="mt-6 divide-y divide-wood-100 overflow-hidden rounded-2xl border border-wood-100 bg-white shadow-card">
+        <section className="mt-14" id="savollar">
+          <h2 className="text-[26px] leading-tight font-bold tracking-[-0.02em]">Ko&apos;p so&apos;raladigan savollar</h2>
+          <div className="mt-2 border-b border-line">
             {FAQ.map((f) => (
-              <details key={f.q} className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold text-wood-800 hover:bg-wood-50 [&::-webkit-details-marker]:hidden">
+              <details key={f.q} className="group border-t border-line">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-semibold [&::-webkit-details-marker]:hidden">
                   {f.q}
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-wood-50 text-wood-500 transition-transform duration-200 group-open:rotate-45" aria-hidden>
+                  <span className="text-2xl font-normal text-muted transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" aria-hidden>
                     +
                   </span>
                 </summary>
-                <p className="px-5 pb-5 leading-relaxed text-wood-600">{f.a}</p>
+                <p className="max-w-[64ch] pb-5 text-[17px] leading-relaxed text-muted">{f.a}</p>
               </details>
             ))}
           </div>
         </section>
       </div>
     </>
+  );
+}
+
+function Steps({ items }: { items: { title: string; text: string }[] }) {
+  return (
+    <ol className="mt-2 border-b border-line">
+      {items.map((s, i) => (
+        <li key={s.title} className="flex gap-4 border-t border-line py-5">
+          <StepBadge n={i + 1} />
+          <div>
+            <h3 className="text-xl font-semibold">{s.title}</h3>
+            <p className="mt-1.5 max-w-[64ch] text-[17px] leading-relaxed text-muted">{s.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { btnSun } from '@/components/ui';
 import { PageHeader } from '@/components/PageHeader';
 
 export const metadata: Metadata = {
@@ -10,32 +11,26 @@ export const metadata: Metadata = {
 
 const BUYER = [
   {
-    icon: '💸',
     title: "Oldindan pul o'tkazmang",
     text: "«Zaklad», «bron» yoki «yo'l haqi» deb oldindan pul so'rashsa, ehtiyot bo'ling. Hayvonni ko'rib, qo'lingizga olgandan keyin to'lang.",
   },
   {
-    icon: '👀',
     title: "Hayvonni o'zingiz ko'ring",
     text: "Rasm va video eski yoki boshqa hayvonniki bo'lishi mumkin. Uchrashib, e'londagi hayvon aynan shu ekanini tekshiring.",
   },
   {
-    icon: '🩺',
     title: "Sog'lig'ini tekshiring",
     text: "Yurishi, ishtahasi, ko'zi va burnini kuzating. Imkon bo'lsa, veterinar bilan boring yoki uni ko'rsating.",
   },
   {
-    icon: '📄',
     title: "Hujjat va emlashni so'rang",
     text: "Emlangan bo'lsa, qachon va nimaga qarshi ekanini so'rang. Kelib chiqishini bilish uchun egasi bilan gaplashing.",
   },
   {
-    icon: '⚖️',
     title: 'Narxni solishtiring',
     text: "Shu turdagi va vazndagi boshqa e'lonlar narxiga qarang. Juda arzon narx ko'pincha tuzoq bo'ladi.",
   },
   {
-    icon: '🚚',
     title: "Olib ketishni oldindan kelishing",
     text: "Kim olib ketadi, qachon va kim to'laydi: bularni pul berishdan oldin aniq kelishib oling.",
   },
@@ -51,46 +46,36 @@ const SELLER = [
 export default function SafetyPage() {
   return (
     <>
-      <PageHeader
-        title="Xavfsiz savdo"
-      />
+      <PageHeader title="Xavfsiz savdo" />
 
-      <div className="mx-auto max-w-5xl px-4">
-        <section className="mt-12">
-          <h2 className="max-sm:text-center font-display text-3xl font-semibold text-wood-800">Xaridor uchun</h2>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mx-auto max-w-4xl px-4 md:px-6">
+        <section className="mt-8">
+          <h2 className="text-[26px] leading-tight font-bold tracking-[-0.02em]">Xaridor uchun</h2>
+          <ul className="mt-2 border-b border-line">
             {BUYER.map((t) => (
-              <li key={t.title} className="rounded-2xl border border-wood-100 bg-white p-6 shadow-card max-sm:flex max-sm:flex-col max-sm:items-center max-sm:text-center">
-                <span className="grid size-12 place-items-center rounded-xl bg-grass-50 text-2xl" aria-hidden>
-                  {t.icon}
-                </span>
-                <h3 className="mt-4 font-display text-xl font-semibold text-wood-800">{t.title}</h3>
-                <p className="mt-1.5 leading-relaxed text-wood-600">{t.text}</p>
+              <li key={t.title} className="border-t border-line py-5">
+                <h3 className="text-xl font-semibold">{t.title}</h3>
+                <p className="mt-1.5 max-w-[64ch] text-[17px] leading-relaxed text-muted">{t.text}</p>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="mt-16">
-          <h2 className="max-sm:text-center font-display text-3xl font-semibold text-wood-800">Sotuvchi uchun</h2>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+        <section className="mt-14">
+          <h2 className="text-[26px] leading-tight font-bold tracking-[-0.02em]">Sotuvchi uchun</h2>
+          <ul className="mt-2 border-b border-line">
             {SELLER.map((t) => (
-              <li key={t.title} className="flex gap-4 rounded-2xl border border-wood-100 bg-white p-6 shadow-card">
-                <span className="mt-1 size-3 shrink-0 rounded-full bg-sun-400" aria-hidden />
-                <div>
-                  <h3 className="font-display text-xl font-semibold text-wood-800">{t.title}</h3>
-                  <p className="mt-1.5 leading-relaxed text-wood-600">{t.text}</p>
-                </div>
+              <li key={t.title} className="border-t border-line py-5">
+                <h3 className="text-xl font-semibold">{t.title}</h3>
+                <p className="mt-1.5 max-w-[64ch] text-[17px] leading-relaxed text-muted">{t.text}</p>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="wood mt-16 rounded-3xl px-6 py-10 text-center shadow-sign sm:px-10">
-          <p className="font-display text-2xl font-semibold text-white sm:text-3xl">
-            Shubhali tuyulsa, <span className="text-sun-300">bitimdan voz keching</span>
-          </p>
-          <Link href="/elonlar" className="press mt-6 inline-block rounded-xl bg-sun-400 px-6 py-3 font-bold text-wood-900 hover:bg-sun-300">
+        <section className="mt-14 flex flex-wrap items-center justify-between gap-5 rounded-[20px] bg-grass-800 p-7 md:p-10">
+          <p className="text-2xl font-bold text-white md:text-[28px]">Shubhali tuyulsa, bitimdan voz keching</p>
+          <Link href="/elonlar" className={btnSun}>
             E&apos;lonlarga qaytish
           </Link>
         </section>

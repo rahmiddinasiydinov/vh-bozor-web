@@ -5,7 +5,23 @@ export type DetailField = 'breed' | 'age' | 'weight' | 'height';
 
 export type Category = { slug: string; name: string; emoji: string; details: DetailField[] };
 export type Region = { slug: string; name: string; districts: string[] };
-export type Meta = { categories: Category[]; regions: Region[] };
+/** A measure of goods not sold by the piece (kg, tonna…); a so'm price below `minPriceUzs` is taken for a typo. */
+export type Unit = { name: string; minPriceUzs: number };
+/** A goods type (animals, feed) with its categories. `units` empty = sold by the piece ("ta"). */
+export type Section = {
+  slug: string;
+  name: string;
+  emoji: string;
+  units: Unit[];
+  maxQuantity: number;
+  minPriceUzs: number;
+  categories: Category[];
+};
+/**
+ * `categories` holds animals only (the first section). `sections` and `all` (every category of every
+ * section) are always set by getMeta(), also for a backend that does not send sections yet.
+ */
+export type Meta = { categories: Category[]; sections: Section[]; all: Category[]; regions: Region[] };
 
 export type MediaRef = { id: number; type: 'photo' | 'video' };
 /** A file with its own (signed) API path, e.g. the owner's covers in /api/me. */
@@ -22,6 +38,10 @@ export type Listing = {
   weight: string | null;
   height: string | null;
   quantity: number | null;
+  /** Measure of `quantity` (kg, tonna…); null or missing = pieces. With a unit the price is for one unit. */
+  unit?: string | null;
+  /** Slug of the category's section; missing from an older backend. */
+  section?: string;
   pricePerItem: boolean;
   price: number;
   currency: Currency;
@@ -73,11 +93,14 @@ export type Me = {
     hidden: boolean;
     /** The owner asked to delete it; a moderator has not answered yet. */
     deleteRequested: boolean;
+    /** The owner asked to post it to the channel again; a moderator has not answered yet. */
+    repostRequested: boolean;
     createdAt: string;
     publishedAt: string | null;
     postUrl: string | null;
     breed: string | null;
     quantity: number | null;
+    unit?: string | null;
     description: string;
     cover: MediaLink | null;
   }[];
@@ -92,7 +115,10 @@ export type OwnListing = Omit<Listing, 'status' | 'media' | 'cover'> & {
   editWaiting: boolean;
   hidden: boolean;
   deleteRequested: boolean;
+  repostRequested: boolean;
   createdAt: string;
+  /** Every channel post, latest first; `postUrl` is the latest. */
+  posts: { url: string; postedAt: string }[];
 };
 
 export type ApiError = { error: string; message: string };

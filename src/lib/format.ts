@@ -17,9 +17,13 @@ export function shortPrice(price: number, currency: Currency) {
   return `${group(price)} so'm`;
 }
 
-/** "(1 tasi uchun)" / "(hammasi uchun)" when the listing has several animals. */
-export const priceNote = (quantity: number | null, pricePerItem: boolean) =>
-  quantity && quantity > 1 ? (pricePerItem ? '1 tasi uchun' : 'hammasi uchun') : null;
+/** "1 kg uchun" for goods sold by measure; "1 tasi uchun" / "hammasi uchun" when there are several animals. */
+export const priceNote = (quantity: number | null, pricePerItem: boolean, unit?: string | null) =>
+  unit ? `1 ${unit} uchun` : quantity && quantity > 1 ? (pricePerItem ? '1 tasi uchun' : 'hammasi uchun') : null;
+
+/** "500 kg", "5 ta". */
+export const amount = (quantity: number | null | undefined, unit?: string | null) =>
+  quantity ? `${group(quantity)} ${unit || 'ta'}` : null;
 
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
 

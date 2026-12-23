@@ -1,13 +1,12 @@
 import Link from 'next/link';
+import { btnGreen, h1 } from '@/components/ui';
 
 export default function NotFound() {
   return (
-    <div className="mx-auto max-w-md px-4 pt-20 text-center">
-      <p className="text-6xl" aria-hidden>
-        🐑
-      </p>
-      <h1 className="mt-4 font-display text-3xl font-semibold text-wood-800">Sahifa topilmadi</h1>
-      <Link href="/elonlar" className="press mt-6 inline-block rounded-xl bg-grass-600 px-5 py-3 font-bold text-white">
+    <div className="mx-auto flex max-w-md flex-col items-start px-4 pt-20" data-app>
+      <h1 className={h1}>Sahifa topilmadi</h1>
+      <p className="mt-3 text-lg text-muted">Havola eskirgan yoki xato yozilgan.</p>
+      <Link href="/elonlar" className={`${btnGreen} mt-6`}>
         E&apos;lonlarga qaytish
       </Link>
     </div>
